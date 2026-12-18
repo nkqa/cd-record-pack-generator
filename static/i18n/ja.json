@@ -1,0 +1,272 @@
+{
+  "footerFirst": "本サイトは Microsoft および Mojang とは関係ありません",
+  "footerOperated": "<a href=\"https://meowco.cn\" target=\"_blank\" rel=\"nofollow noopener\">MeowcoQAQ</a> によって運営されています",
+  "qqGroup": "QQグループ",
+  "moreTools": "その他のツール",
+  "title": "マインクラフト 音楽レコード置換ツール（ベッドロックエディション）",
+  "meta": {
+    "description": "マインクラフト統合版の音楽レコード置換ツール。OGG 音声と PNG 画像をアップロードして mcpack リソースパックを生成できます。",
+    "keywords": "マインクラフト,統合版,音楽レコード,置換,mcpack,リソースパック,OGG,PNG"
+  },
+  "header": {
+    "title": "マインクラフト 音楽レコード置換ツール（ベッドロックエディション）"
+  },
+  "info": {
+    "toggle": "情報",
+    "info": "信息",
+    "developer": "開発者：",
+    "community": "コミュニティ：",
+    "source_code": "ソースコード:",
+    "what_is_this": "このウェブサイトの目的は何ですか？",
+    "what_is_this_desc": "このウェブサイトは、マインクラフト ベッドロックエディションのレコード置換機能を生成します",
+    "how_to_use": "このツールの使い方は？",
+    "how_to_use_desc": "ogg形式のオーディオをアップロードするだけです。以下の最大サポート時間に注意してください",
+    "why_cant_upload": "なぜアップロードまたはダウンロードできないのですか？",
+    "why_cant_upload_desc1": "Chromium ベースのブラウザ（Google Chrome、Microsoft Edgeなど）を使用して操作してください",
+    "why_cant_upload_desc2": "正しい形式をアップロードしたことを確認してください",
+    "not_ogg_format": "アップロードするオーディオの形式がoggでない場合、形式を変換するツールはありますか？",
+    "not_ogg_format_desc": "はい、ここをクリックして表示",
+    "thanks": "感謝",
+    "thanks_desc": "この動画によるインスピレーションとファイルの提供に感謝します",
+    "faq": "よくある質問",
+    "faq_desc": "ここをクリックして表示",
+    "video": "この動画"
+  },
+  "faq": {
+    "title": "よくある質問",
+    "question": "Q1：なぜインベントリ検索でカスタム説明を見つけることができないのですか？",
+    "answer": "A1：最初に\"レコード\"を検索する必要があります。その後、見つけることができます。",
+    "image_alt": "インベントリ検索の例"
+  },
+  "upload": {
+    "title": "音楽ファイルをアップロード",
+    "single_upload": "シングルミュージックアップロード",
+    "disc_upload": "音楽ディスクをアップロード",
+    "music_pack_info": "ミュージックパック情報",
+    "select_audio": "オーディオを選択（アップロードしない場合は元の音楽が保持されます）",
+    "duration_warning": "この曲の最大再生時間は",
+    "custom_desc": "カスタム説明（デフォルトでファイル名が自動入力されます）",
+    "icon_label": "音楽パックアイコン",
+    "select_icon": "アイコンを選択",
+    "auto_convert": "自動画像形式変換を有効にする",
+    "audio_conversion": "オーディオ形式変換を有効にする",
+    "pack_success": "パッケージ化に成功しました！",
+    "duration_check": "オーディオ再生時間チェックを有効にする",
+    "image_size_modify": "アイテム表示画像サイズ変更を有効にする",
+    "pixels": "ピクセル",
+    "pack_name": "音楽パック名",
+    "pack_name_placeholder": "入力しない場合は、最初にアップロードされたファイルの名前が使用されます",
+    "item_image": "アイテム表示画像を選択（アップロードしない場合は元のテクスチャが保持されます）",
+    "selected_image": "選択された画像：",
+    "selected_image_converted": "選択された画像：{{filename}}（変換済み）",
+    "selected_icon": "選択されたアイコン：",
+    "selected_icon_converted": "選択されたアイコン：{{filename}}（変換済み）",
+    "delete": "削除",
+    "edit": "編集",
+    "selected_audio": "選択されたオーディオ：",
+    "converted": "（変換済み）",
+    "resized": "（サイズ変更済み）",
+    "audio_conversion_not_available": "この機能は現在利用できません",
+    "use_first_item_image_as_icon": "最初にアップロードしたアイテム表示画像を音楽パックアイコンとして使用する",
+    "processing": "処理中",
+    "detecting_duration": "オーディオ再生時間を検出中...",
+    "duration_detection_failed": "オーディオ再生時間の検出に失敗しました。有効なオーディオファイルをアップロードしていることを確認してください",
+    "resource_pack_title": "リソースパックをアップロード",
+    "select_resource_pack": "リソースパックを選択",
+    "resource_pack_note": "このツールで以前生成されたリソースパックのみ対応",
+    "confirm_upload": "アップロードを確認",
+    "confirm_upload_message": "リソースパックをアップロードすると、現在選択されている音楽とアイテム表示画像が選択解除されます。リソースパックをアップロードしてもよろしいですか？",
+    "select_mcpack_zip_format": ".mcpack または .zip 形式のファイルを選択してください"
+  },
+  "batch_upload": {
+    "title": "一括アップロード",
+    "image_title": "アイテム表示画像の一括アップロード",
+    "audio_title": "音声の一括アップロード",
+    "select_images": "複数の画像を選択",
+    "select_audios": "複数の音声を選択",
+    "select_all_images": "ワンクリックですべての画像をターゲット位置に選択",
+    "select_all_audios": "ワンクリックですべての音楽をターゲット位置に選択",
+    "select_all": "ワンクリック選択",
+    "select_target": "ターゲットファイル名を選択",
+    "no_selection": "選択しない",
+    "no_selection_error": "ターゲットの音楽またはアイテム表示画像を選択していません",
+    "no_files_uploaded": "まず音楽または画像をアップロードする必要があります",
+    "confirm": "確認",
+    "processed": "処理済み",
+    "confirm_replace_audio": "この場所には既に音楽があります。選択しますか？",
+    "confirm_replace_image": "この場所には既にアイテム表示画像があります。選択しますか？",
+    "detecting_duration": "再生時間を検出中...",
+    "max_duration": "最大",
+    "item_image": "アイテム表示画像",
+    "selected": "[選択済み]",
+    "select_all_success": "選択操作が完了しました",
+    "duration_exceeded_confirm": "一部の音楽が時間制限を超えています。続行しますか？",
+    "select_normal": "時間内のものだけ選択",
+    "no_normal_files": "時間内のファイルがありません",
+    "confirm_replace_audio_plural": "{{count}} 曲の音楽が既に選択されています。上書きしますか？",
+    "confirm_replace_image_plural": "{{count}} 枚の画像が既に選択されています。上書きしますか？",
+    "duration_exceeded_confirm_plural": "{{count}} 曲の音楽が時間制限を超えています。選択しますか？",
+    "process_normal_duration": "適切な長さのファイルのみ処理",
+    "success": "成功",
+    "music": "曲",
+    "image": "画像",
+    "music_exceeded_duration": "曲が時間制限を超えています。選択しますか？",
+    "only_valid_duration": "適切な長さのみ処理",
+    "no_valid_files": "長さ条件を満たす音楽ファイルがありません",
+    "processing_files": "ファイルを処理中...",
+    "current_file": "現在のファイル："
+  },
+  "buttons": {
+    "generate": "mcpack音楽パックを生成"
+  },
+  "notices": {
+    "title": "注意事項",
+    "notice1": "各曲選択ボタンの下に制限時間が表示されています。アップロードした曲が制限を超えると、ゲームによって強制的に再生が停止されます",
+    "notice2": "一部のブラウザでは、ファイル名の末尾に.zipが追加されます。この場合、手動で削除する必要があります",
+    "slow_conversion": "組み込みのオーディオ形式変換ツールは比較的遅いです"
+  },
+  "tools": {
+    "title": "形式変換ツール",
+    "description": "ogg形式以外のファイルをアップロードする場合は、以下のオンライン変換ツールを推奨します："
+  },
+  "background": {
+    "notice": "背景画像のソース：インターネット。著作権侵害がある場合は、個人ウェブサイトにアクセスして連絡先メールを取得してください"
+  },
+  "errors": {
+    "ogg_format": "エラー：形式は.oggでなければなりません",
+    "ogg_format_disabled": "エラー：.ogg形式ではない",
+    "png_format": "エラー：形式は.pngでなければなりません",
+    "duration_exceeded": "エラー：オーディオの長さは",
+    "duration_exceeded_label": "（制限時間を超えています）",
+    "no_files": "まずオーディオをアップロードしてください",
+    "error": "エラー",
+    "must_be_image": "選択したファイルは画像でなければなりません",
+    "must_be_png": "形式はpngでなければなりません",
+    "browser_not_support_conversion": "ブラウザがオーディオ変換をサポートしていません。元のファイルをそのまま使用します",
+    "audio_conversion_failed": "オーディオ変換に失敗しました。有効なオーディオファイルをアップロードしていることを確認してください",
+    "file_processing_failed": "ファイルの処理に失敗しました。もう一度お試しください",
+    "image_loading_failed": "画像の読み込みに失敗しました",
+    "image_processing_failed": "画像の処理に失敗しました。もう一度お試しください",
+    "image_format_not_supported": "画像形式がサポートされていません",
+    "please_upload_image": "画像ファイルをアップロードしてください",
+    "audio_conversion_cannot_disable": "オーディオ形式変換機能を無効にすることはできません",
+    "browser_not_support_media_recorder": "ブラウザは音声変換に対応していません"
+  },
+  "modal": {
+    "confirm_delete": "削除を確認",
+    "confirm_delete_icon": "アイコンを削除しますか？",
+    "confirm_delete_message": "このファイルを削除してもよろしいですか？",
+    "delete_confirm": "このファイルを削除しますか？",
+    "delete": {
+      "confirm_message": "このファイルを削除してもよろしいですか？",
+      "note": "この操作でローカルのファイルは削除されません"
+    },
+    "confirm_cancel": "キャンセルを確認",
+    "confirm_cancel_message": "現在のオーディオ変換をキャンセルしてもよろしいですか？",
+    "confirm": "確認",
+    "cancel": "キャンセル",
+    "duration_check": {
+      "warning_title": "警告",
+      "warning_message1": "時間制限を超える音楽は、ジュークボックスで直接再生した場合に強制的に停止されます",
+      "warning_message2": "コマンドを使用する場合にのみ、より長い再生時間を使用することができます",
+      "warning_message3": "コマンドを使用する場合にのみ、より長い再生時間を使用することができます。追加してもよろしいですか？",
+      "still_disable": "無効にする",
+      "still_select": "選択する"
+    },
+    "conversion": {
+      "title": "オーディオ変換",
+      "cancel": "変換をキャンセル",
+      "processing": "変換中: ",
+      "to": " → ",
+      "converting": "変換中..."
+    },
+    "resource_pack": {
+      "importing": "インポート中...",
+      "import_success": "リソースパックのインポートに成功しました！"
+    },
+    "crop": {
+      "title": "画像を切り抜く",
+      "confirm": "切り抜きを確認"
+    },
+    "ffmpeg": {
+      "select_source": "FFmpegダウンロードソースを選択",
+      "detecting_latency": "各ダウンロードソースのレイテンシーを検出中、お待ちください...",
+      "select_fastest": "最速のソースを選択",
+      "load_ffmpeg": "FFmpegをロード",
+      "downloading": "FFmpegコアファイルをダウンロード中、お待ちください..."
+    },
+    "success": "成功",
+    "processing": "処理中"
+  },
+  "ffmpeg": {
+    "ready": "FFmpeg準備完了",
+    "not_loaded": "FFmpegがロードされていません",
+    "loading": "FFmpegロード中...",
+    "checking_status": "FFmpegステータス確認中...",
+    "loading_text": "読み込み中...",
+    "loading_library": "FFmpeg ライブラリを読み込み中...",
+    "required_note": "オーディオ形式変換に必要です。ダウンロードしないとオーディオ変換はできません。",
+    "first_load_note": "初回ロードは遅いです、辛抱強く待ってください",
+    "auto_select_countdown": "{seconds}秒後に、最速のソースが自動的に選択されます",
+    "cdn": {
+      "available": "利用可能",
+      "unavailable": "利用不可",
+      "select": "選択",
+      "selected": "選択済み",
+      "download_source": "ダウンロードソース",
+      "latency": "レイテンシ",
+      "status": "ステータス",
+      "action": "アクション",
+      "all_unavailable": "すべてのダウンロードソースが利用できません、ネットワーク接続を確認してください",
+      "all_unavailable_no_conversion": "FFmpegのすべてのダウンロードソースが利用できないため、この機能を有効にすることができません",
+      "cannot_auto_select": "自動選択できません、手動でダウンロードソースを選択してください",
+      "test_not_ready": "テスト結果がまだ準備されていません、後でもう一度お試しください",
+      "reload_note": "ページをリロードした後にのみ、ダウンロードソースが実際に変更されます"
+    },
+    "error": {
+      "title": "FFmpegロード失敗",
+      "message": "現在、すべてのFFmpegダウンロードソースが利用できません、.oggオーディオ形式のみが許可されています",
+      "refresh": "ページを更新",
+      "cancel": "キャンセル"
+    },
+    "fallback_to_browser": "他のFFmpegダウンロードソースに変更してみてください",
+    "non_ogg_format": "エラー：.ogg形式ではない（オーディオ変換が無効）",
+    "unsaved_changes": "変更内容が保存されていない可能性があります",
+    "change_source": "ダウンロードソースを変更",
+    "select_source": "FFmpeg のダウンロード元を選択",
+    "detecting_latency": "各ダウンロード元の遅延を測定中です。お待ちください...",
+    "select_fastest": "最速のソースを選択"
+  },
+  "language": {
+    "label": "言語",
+    "zh_hans": "简体中文",
+    "zh_meme": "梗体中文",
+    "zh_hant": "繁體中文",
+    "yue": "粵語",
+    "lzh": "文言",
+    "lzh_hans": "简体文言",
+    "ja": "日本語",
+    "ko": "한국어",
+    "en_us": "English (US)",
+    "ru": "Русский",
+    "id": "Bahasa Indonesia",
+    "de": "Deutsch"
+  },
+  "command": {
+    "title": "再生コマンド生成",
+    "play": "再生コマンド",
+    "stop": "停止コマンド",
+    "placeholder": "コマンドがここに表示されます...",
+    "generate": "コマンドを生成",
+    "copy": "コマンドをコピー",
+    "error": {
+      "no_audio": "まずオーディオファイルをアップロードしてください"
+    },
+    "copied": "コマンドがクリップボードにコピーされました！"
+  },
+  "reset": {
+    "button": "すべてのアップロードをリセット",
+    "confirm_message": "すべてのアップロードされたファイルと設定をリセットしますか？この操作は元に戻すことができません。",
+    "success": "リセットに成功しました！すべてのアップロードされたファイルと設定がデフォルト状態に復元されました。"
+  }
+}

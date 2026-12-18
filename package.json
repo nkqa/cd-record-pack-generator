@@ -4,7 +4,7 @@
   "description": "Minecraft CD Record Pack Generator",
   "main": "index.html",
   "scripts": {
-    "dev": "python -m http.server 24567",
+    "dev": "node serve.mjs",
     "build": "echo 'Build completed'"
   },
   "keywords": [

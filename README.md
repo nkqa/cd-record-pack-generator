@@ -1,23 +1,24 @@
-### 我的世界基岩版CD唱片更改工具
+# Minecraft Bedrock Edition CD Changer
 
-简体中文（中国大陆）|[繁體中文](https://github.com/nkqa/cd-record-pack-generator/blob/master/README_ZH_HANT.md)|[English（United States）](https://github.com/nkqa/cd-record-pack-generator/blob/master/README_EN_US.md)|[にほんご（日本）](https://github.com/nkqa/cd-record-pack-generator/blob/master/README_JA_JP.md)
+**English** | [简体中文](readme/README_ZH_HANS.md) | [梗体中文](readme/README_ZH_MEME.md) | [繁體中文](readme/README_ZH_HANT.md) | [粵語](readme/README_YUE.md) | [日本語](readme/README_JA.md) | [한국어](readme/README_KO.md) | [Русский](readme/README_RU.md) | [Bahasa Indonesia](readme/README_ID.md) | [Deutsch](readme/README_DE.md)
 
-_用简单的方式将原版唱片换成您的音乐_
+_Easily replace the original CDs with your own music_
+_No more tedious and repetitive renaming and replacement operations using a file manager_
+_The downloaded resource pack can be uploaded to various forums and Minecraft websites and software_
 
-_不用文件管理器进行繁琐且重复的改名和替换操作_
+- Developer: [Meowco](https://meowco.cn)
 
-_下载的资源包可以上传各个论坛和我的世界网站、软件上_
+## Features
 
-+ 开发者: [喵可酱QAQ](https://meowco.cn)
+- Replace the original CDs with your own music
+- Customize the CD description name for easy identification
+- Built-in image format conversion and FFmpeg audio format conversion functionality
+- Automatically resize image pixels to prevent game lag and oversized items
+- Crop item display image pixel size
+- Automatically generate commands to play music without duration restrictions
 
-- 功能:
-  + 将原版唱片替换成您的音乐
-  + 自定义唱片描述名，便于区分
-  + 内置转换图片格式和FFmpeg音频转换格式功能
-  + 自带缩小图片像素，防止游戏卡顿和物品过大
-  + 裁剪物品展示图的像素大小
-  + 自动生成指令，可以通过指令播放乐曲，不受限制时长影响
+## Links
 
-- [制作你自己的唱片包！> w <](https://www.mcneko.com/tools/cdpack/)
+- [Create your own CD pack! > w <](https://www.mcneko.com/tools/cdpack/)
 
 ![image](https://static.mcneko.com/otheruploadfiles/cd-pack.webp)

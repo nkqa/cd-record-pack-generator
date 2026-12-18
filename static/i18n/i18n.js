@@ -1,70 +1,249 @@
 // i18n 国际化工具
+// 简体文言不单独维护词典：加载语言资源时把 lzh.json 逐字转换为简体。
+// toSimplified 由 ./simplified.js 提供：index.html 在本脚本之前以普通脚本加载它。
+const derivedLanguages = { lzh_hans: 'lzh' };
+const sourceLanguage = code => derivedLanguages[code] || code;
+// 界面语言清单与同域其它工具保持一致，语言代码同时作为资源文件名和共享记录的值。
+const LANGUAGE_CODES = ['zh_hans', 'zh_meme', 'zh_hant', 'yue', 'lzh', 'lzh_hans', 'ja', 'ko', 'en_us', 'ru', 'id', 'de'];
+const LANGUAGE_LABELS = {
+  zh_hans: '简体中文',
+  zh_meme: '梗体中文',
+  zh_hant: '繁體中文',
+  yue: '粵語',
+  lzh: '文言',
+  lzh_hans: '简体文言',
+  ja: '日本語',
+  ko: '한국어',
+  en_us: 'English (US)',
+  ru: 'Русский',
+  id: 'Bahasa Indonesia',
+  de: 'Deutsch'
+};
+// 各语言对应的页面 locale，用于更新 <html lang>
+const LANGUAGE_LOCALES = {
+  zh_hans: 'zh-CN', zh_meme: 'zh-CN', zh_hant: 'zh-TW', yue: 'yue-Hant-HK', lzh: 'lzh-Hant', lzh_hans: 'lzh-Hans',
+  ja: 'ja-JP', ko: 'ko-KR', en_us: 'en-US', ru: 'ru-RU', id: 'id-ID', de: 'de-DE'
+};
+// Open Graph 的 og:locale 取值，与壁纸生成器的 SEO 规则一致
+const OG_LOCALES = {
+  zh_hans: 'zh_CN', zh_meme: 'zh_CN', zh_hant: 'zh_TW', yue: 'yue_HK',
+  lzh: 'lzh', lzh_hans: 'lzh_Hans', ja: 'ja_JP', ko: 'ko_KR',
+  en_us: 'en_US', ru: 'ru_RU', id: 'id_ID', de: 'de_DE'
+};
+// 简体文言与其它语言一样使用独立资源文件
+const isLanguage = code => LANGUAGE_CODES.indexOf(code) !== -1;
+// FAQ 配图目前只有中/英/日三张示例，其余语言复用最接近的一张
+const FAQ_IMAGES = { zh: './static/img/qa/qa2-zh.webp', ja: './static/img/qa/qa2-ja.webp', en: './static/img/qa/qa2-en.webp' };
+const FAQ_IMAGE_GROUPS = { zh_hans: 'zh', zh_meme: 'zh', zh_hant: 'zh', yue: 'zh', lzh: 'zh', lzh_hans: 'zh', ja: 'ja' };
+
 const i18n = {
   // 当前语言
-  currentLang: 'zh_CN',
+  currentLang: 'zh_hans',
   // 语言数据
   langData: {},
-  
+  // 简体中文基础词典，缺键时兜底
+  baseLangData: {},
+  // 已加载词典缓存，避免重复请求
+  dictionaries: new Map(),
+  // 切换令牌：慢请求返回时若已切换语言，丢弃旧结果
+  loadToken: 0,
+
   // 初始化i18n
-  init(lang = 'zh_CN') {
-    this.currentLang = lang;
-    this.loadLangData(lang);
+  async init(lang = 'zh_hans') {
+    this.baseLangData = await this.loadDictionary('zh_hans').catch(error => {
+      console.error('Error loading base language data:', error);
+      return {};
+    });
+    const applied = await this.loadLangData(lang);
+    if (!applied && lang !== 'zh_hans') {
+      await this.loadLangData('zh_hans');
+    }
+    return this.currentLang;
   },
-  
-  // 加载语言数据
-  loadLangData(lang) {
-    fetch(`./static/i18n/${lang}.json`)
-      .then(response => response.json())
-      .then(data => {
-        this.langData = data;
-        this.updateUI();
-      })
-      .catch(error => {
-        console.error('Error loading language data:', error);
-      });
-  },
-  
-  // 切换语言
-  changeLang(lang) {
-    this.currentLang = lang;
-    this.loadLangData(lang);
-    // 保存语言设置到localStorage
-    localStorage.setItem('language', lang);
-  },
-  
-  // 获取翻译文本
-  t(key, defaultValue = '') {
-    const keys = key.split('.');
-    let result = this.langData;
-    
-    for (const k of keys) {
-      if (result[k] === undefined) {
-        return defaultValue;
+
+  // 读取并缓存语言资源
+  async loadDictionary(code) {
+    if (this.dictionaries.has(code)) return this.dictionaries.get(code);
+    const response = await fetch(`./static/i18n/${sourceLanguage(code)}.json`);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const raw = await response.json();
+    if (!derivedLanguages[code]) {
+      const data = raw;
+      this.dictionaries.set(code, data);
+      return data;
+    }
+    // 嵌套结构只对字符串值做繁→简转换，键与层级保持原样
+    const convert = node => {
+      if (typeof node === 'string') return toSimplified(node);
+      if (Array.isArray(node)) return node.map(convert);
+      if (node && typeof node === 'object') {
+        const result = {};
+        for (const key of Object.keys(node)) result[key] = convert(node[key]);
+        return result;
       }
+      return node;
+    };
+    const data = convert(raw);
+    this.dictionaries.set(code, data);
+    return data;
+  },
+
+  // 加载语言数据
+  async loadLangData(lang) {
+    const ticket = ++this.loadToken;
+    try {
+      const data = await this.loadDictionary(lang);
+      if (ticket !== this.loadToken) return false;
+      this.langData = data;
+      this.currentLang = lang;
+      this.updateUI();
+      // 语言确定后写回地址栏，刷新或分享后保持同一语言
+      syncLanguageParam(lang);
+      return true;
+    } catch (error) {
+      if (ticket === this.loadToken) {
+        console.error('Error loading language data:', error);
+      }
+      return false;
+    }
+  },
+
+  // 切换语言：加载成功后再保存记录，失败保持原界面
+  async changeLang(lang) {
+    if (!isLanguage(lang)) return false;
+    if (lang === this.currentLang) {
+      this.syncLanguageSelector(lang);
+      return true;
+    }
+    const applied = await this.loadLangData(lang);
+    if (!applied) {
+      this.syncLanguageSelector(this.currentLang);
+      return false;
+    }
+    saveLanguageCookie(lang);
+    this.syncLanguageSelector(lang);
+    return true;
+  },
+
+  // 获取翻译文本：当前词典 → 简体中文基础词典 → 调用方默认值
+  t(key, defaultValue = '') {
+    const value = this.lookup(this.langData, key);
+    if (typeof value === 'string') return value;
+    const base = this.lookup(this.baseLangData, key);
+    if (typeof base === 'string') return base;
+    return defaultValue;
+  },
+
+  lookup(data, key) {
+    let result = data;
+    const keys = key.split('.');
+    for (const k of keys) {
+      if (!result || typeof result !== 'object' || result[k] === undefined) return undefined;
       result = result[k];
     }
-    
     return result;
+  },
+
+  // 语言按钮的提示文案：中文/日文/韩文用全角冒号，其它语言用半角冒号 + 空格
+  languageHint(code) {
+    const label = this.t('language.label', '语言');
+    const name = this.t(`language.${code}`, LANGUAGE_LABELS[code] || '');
+    const cjk = /[\u3000-\u303f\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/.test(label);
+    return `${label}${cjk ? '：' : ': '}${name}`;
+  },
+
+  // 同步语言菜单选中项与触发器提示（与同域其它工具一致：下拉菜单单选态）
+  syncLanguageSelector(code) {
+    const langMenu = document.querySelector('.language-menu');
+    if (langMenu) {
+      if (!langMenu.hasAttribute('selects')) langMenu.setAttribute('selects', 'single');
+      if (langMenu.value !== code) langMenu.value = code;
+      langMenu.querySelectorAll('mdui-menu-item').forEach(function(item) {
+        item.selected = item.getAttribute('value') === code;
+      });
+    }
+    const langTrigger = document.querySelector('.language-dropdown [slot="trigger"]');
+    if (langTrigger) {
+      const text = this.languageHint(code);
+      langTrigger.setAttribute('aria-label', text);
+      const tooltip = langTrigger.querySelector('mdui-tooltip');
+      if (tooltip) tooltip.setAttribute('content', text);
+    }
   },
   
   // 更新UI
   updateUI() {
-    console.log('i18n updateUI called');
-    
+    // 同步页面语言标记和搜索信息
+    document.documentElement.lang = LANGUAGE_LOCALES[this.currentLang] || 'zh-CN';
+    document.documentElement.dataset.fontLang = this.currentLang;
+    const description = this.t('meta.description', '我的世界基岩版音乐唱片替换工具，支持上传ogg格式音频和PNG格式图片，生成mcpack资源包');
+    const keywords = this.t('meta.keywords', 'Minecraft,我的世界,基岩版,Bedrock,音乐,唱片,替换,工具,mcpack,资源包,音乐包');
+    const appName = this.t('title', '我的世界音乐唱片替换工具（基岩版）');
+    // 标题结尾与壁纸生成器保持一致，统一带上站点署名后缀。
+    const pageTitle = `${appName} - Minecraft(我的世界)MCNeko中文论坛`;
+    const setMeta = (selector, value) => {
+      if (typeof value !== 'string' || value === '') return;
+      const element = document.querySelector(selector);
+      if (element) element.setAttribute('content', value);
+    };
+    // 整组 SEO 元信息随语言同步，结构对齐壁纸生成器 / 成就生成器
+    setMeta('meta[name="description"]', description);
+    setMeta('meta[name="keywords"]', keywords);
+    setMeta('meta[property="og:title"]', pageTitle);
+    setMeta('meta[property="og:description"]', description);
+    setMeta('meta[property="og:site_name"]', appName);
+    setMeta('meta[property="og:locale"]', OG_LOCALES[this.currentLang]);
+    setMeta('meta[name="twitter:title"]', pageTitle);
+    setMeta('meta[name="twitter:description"]', description);
+    const structured = document.getElementById('structuredData');
+    if (structured) {
+      try {
+        const data = JSON.parse(structured.textContent);
+        data.name = appName;
+        data.description = description;
+        structured.textContent = JSON.stringify(data);
+      } catch { /* JSON-LD 解析失败时保留静态内容 */ }
+    }
+
     // 更新页面标题
-    document.title = this.t('title', 'Minecraft Music Disc Replacement Tool');
+    document.title = pageTitle;
     
     // 更新头部标题
     const headerTitle = document.querySelector('h1');
     if (headerTitle) {
       headerTitle.textContent = this.t('header.title', 'Minecraft Music Disc Replacement Tool');
     }
+
+    // 信息区折叠标题
+    const infoTitle = document.getElementById('infoTitle');
+    if (infoTitle) {
+      infoTitle.textContent = this.t('info.toggle', '信息');
+    }
+
+    // 页脚链接（QQ群组 / 更多工具）
+    document.querySelectorAll('.site-footer [data-i18n]').forEach(function(element) {
+      element.textContent = this.t(element.getAttribute('data-i18n'), element.textContent);
+    }, this);
+
+    // 页脚署名（文案含链接，按 HTML 写入，避免显示成纯文本）
+    document.querySelectorAll('.site-footer [data-i18n-html]').forEach(function(element) {
+      element.innerHTML = this.t(element.getAttribute('data-i18n-html'), element.innerHTML);
+    }, this);
+    
+    // 加载遮罩里的 FFmpeg 库提示
+    const ffmpegLoadingText = document.getElementById('ffmpegLoading');
+    if (ffmpegLoadingText) {
+      ffmpegLoadingText.textContent = this.t('ffmpeg.loading_library', '正在加载FFmpeg库...');
+    }
     
     // 更新信息部分
     const infoToggle = document.querySelector('.info-toggle');
     if (infoToggle) {
-      const toggleText = infoToggle.textContent.replace(/▼|▲/, '');
-      infoToggle.innerHTML = `<span class="toggle-icon">▼</span> ${this.t('info.toggle', 'Information')}`;
+      const infoCollapse = document.getElementById('infoCollapse');
+      const infoOpen = Array.isArray(infoCollapse?.value)
+        ? infoCollapse.value.includes('info')
+        : infoCollapse?.value === 'info';
+      infoToggle.innerHTML = `<span>${this.t('info.toggle', 'Information')}</span><span class="material-symbols-outlined toggle-icon${infoOpen ? ' is-open' : ''}" aria-hidden="true">expand_more</span>`;
     }
     
     // 更新信息内容
@@ -129,34 +308,9 @@ const i18n = {
       }
       const formatDescElement = infoContent.querySelector('p:nth-child(12)');
       if (formatDescElement) {
-        let descText = this.t('info.not_ogg_format_desc', 'Yes, click here to view');
-        // 根据不同语言替换链接文本
-        if (descText.includes('click here')) {
-          // 英文
-          descText = descText.replace('click here', `<a href="#convert-tools" onclick="smoothScroll('convert-tools'); return false;">click here</a>`);
-        } else if (descText.includes('点击这里')) {
-          // 简体中文
-          descText = descText.replace('点击这里', `<a href="#convert-tools" onclick="smoothScroll('convert-tools'); return false;">点击这里</a>`);
-        } else if (descText.includes('點擊這裡')) {
-          // 繁体中文
-          descText = descText.replace('點擊這裡', `<a href="#convert-tools" onclick="smoothScroll('convert-tools'); return false;">點擊這裡</a>`);
-        } else if (descText.includes('ここをクリック')) {
-          // 日文
-          descText = descText.replace('ここをクリック', `<a href="#convert-tools" onclick="smoothScroll('convert-tools'); return false;">ここをクリック</a>`);
-        } else if (descText.includes('여기를 클릭하여 확인하세요')) {
-          // 韩文
-          descText = descText.replace('여기를 클릭하여 확인하세요', `<a href="#convert-tools" onclick="smoothScroll('convert-tools'); return false;">여기를 클릭하여 확인하세요</a>`);
-        } else if (descText.includes('нажмите здесь для просмотра') || descText.includes('Нажмите здесь для просмотра')) {
-          // 俄文
-          const match = descText.match(/нажмите здесь для просмотра/i);
-          if (match) {
-            descText = descText.replace(match[0], `<a href="#convert-tools" onclick="smoothScroll('convert-tools'); return false;">${match[0]}</a>`);
-          }
-        } else if (descText.includes('Klik di sini untuk melihat')) {
-          // 印尼文
-          descText = descText.replace('Klik di sini untuk melihat', `<a href="#convert-tools" onclick="smoothScroll('convert-tools'); return false;">Klik di sini untuk melihat</a>`);
-        }
-        formatDescElement.innerHTML = descText;
+        // 整段设为锚点链接，所有语言共用同一套 DOM，不再按译文短语匹配
+        const descText = this.t('info.not_ogg_format_desc', 'Yes, click here to view');
+        formatDescElement.innerHTML = `<a href="#convert-tools" onclick="smoothScroll('convert-tools'); return false;">${descText}</a>`;
       }
       
       // 感谢
@@ -166,8 +320,12 @@ const i18n = {
       }
       const thanksDescElement = infoContent.querySelector('p:nth-child(14)');
       if (thanksDescElement) {
-        // 直接设置包含链接的HTML，确保所有语言都能显示链接
-        thanksDescElement.innerHTML = `${this.t('info.thanks_desc', 'Thanks to this video for inspiring me and providing files').replace(/this video|此视频|此影片|この動画|video ini|이 동영상|этот ролик/g, '<a href="https://www.bilibili.com/video/BV1DSBRYrE6N/" target="_blank" rel="nofollow">$&</a>')}`;
+        // 只给译文里的链接词加锚点，各语言通过 info.video 提供该词
+        const videoWord = this.t('info.video', '此视频');
+        const thanksText = this.t('info.thanks_desc', 'Thanks to this video for inspiring me and providing files');
+        thanksDescElement.innerHTML = videoWord && thanksText.indexOf(videoWord) !== -1
+          ? thanksText.split(videoWord).join(`<a href="https://www.bilibili.com/video/BV1DSBRYrE6N/" target="_blank" rel="nofollow">${videoWord}</a>`)
+          : thanksText;
       }
       
       // 常见问题
@@ -177,34 +335,9 @@ const i18n = {
       }
       const faqDescElement = infoContent.querySelector('p:nth-child(16)');
       if (faqDescElement) {
-        let faqText = this.t('info.faq_desc', 'Yes, click here to view');
-        // 根据不同语言替换链接文本
-        if (faqText.toLowerCase().includes('click here')) {
-          // 英文
-          faqText = faqText.replace(/Click here|click here/i, `<a href="#faq" onclick="smoothScroll('faq'); return false;">$&</a>`);
-        } else if (faqText.includes('点击这里')) {
-          // 简体中文
-          faqText = faqText.replace('点击这里', `<a href="#faq" onclick="smoothScroll('faq'); return false;">点击这里</a>`);
-        } else if (faqText.includes('點擊這裡')) {
-          // 繁体中文
-          faqText = faqText.replace('點擊這裡', `<a href="#faq" onclick="smoothScroll('faq'); return false;">點擊這裡</a>`);
-        } else if (faqText.includes('ここをクリック')) {
-          // 日文
-          faqText = faqText.replace('ここをクリック', `<a href="#faq" onclick="smoothScroll('faq'); return false;">ここをクリック</a>`);
-        } else if (faqText.includes('여기를 클릭하여 확인하세요')) {
-          // 韩文
-          faqText = faqText.replace('여기를 클릭하여 확인하세요', `<a href="#faq" onclick="smoothScroll('faq'); return false;">여기를 클릭하여 확인하세요</a>`);
-        } else if (faqText.includes('нажмите здесь для просмотра') || faqText.includes('Нажмите здесь для просмотра')) {
-          // 俄文
-          const match = faqText.match(/нажмите здесь для просмотра/i);
-          if (match) {
-            faqText = faqText.replace(match[0], `<a href="#faq" onclick="smoothScroll('faq'); return false;">${match[0]}</a>`);
-          }
-        } else if (faqText.includes('Klik di sini untuk melihat')) {
-          // 印尼文
-          faqText = faqText.replace('Klik di sini untuk melihat', `<a href="#faq" onclick="smoothScroll('faq'); return false;">Klik di sini untuk melihat</a>`);
-        }
-        faqDescElement.innerHTML = faqText;
+        // 同格式转换说明，整段作为 FAQ 锚点链接
+        const faqText = this.t('info.faq_desc', 'Yes, click here to view');
+        faqDescElement.innerHTML = `<a href="#faq" onclick="smoothScroll('faq'); return false;">${faqText}</a>`;
       }
     }
     
@@ -240,117 +373,33 @@ const i18n = {
         faqTitle.textContent = this.t('faq.title', 'Frequently Asked Questions');
       }
       
-      // 根据当前语言显示对应的FAQ区块
-      const faqZh = document.querySelector('#faq-zh');
-      const faqZhTw = document.querySelector('#faq-zh-tw');
-      const faqEn = document.querySelector('#faq-en');
-      const faqJa = document.querySelector('#faq-ja');
-      const faqKo = document.querySelector('#faq-ko');
-      const faqRu = document.querySelector('#faq-ru');
-      const faqId = document.querySelector('#faq-id');
-      
-      // 隐藏所有语言区块
-      if (faqZh) faqZh.style.display = 'none';
-      if (faqZhTw) faqZhTw.style.display = 'none';
-      if (faqEn) faqEn.style.display = 'none';
-      if (faqJa) faqJa.style.display = 'none';
-      if (faqKo) faqKo.style.display = 'none';
-      if (faqRu) faqRu.style.display = 'none';
-      if (faqId) faqId.style.display = 'none';
-      
-      // 根据当前语言显示对应的区块
-      if (this.currentLang === 'zh_CN' && faqZh) {
-        faqZh.style.display = 'block';
-      } else if (this.currentLang === 'zh_TW' && faqZhTw) {
-        faqZhTw.style.display = 'block';
-      } else if (this.currentLang === 'en_US' && faqEn) {
-        faqEn.style.display = 'block';
-      } else if (this.currentLang === 'ja_JP' && faqJa) {
-        faqJa.style.display = 'block';
-      } else if (this.currentLang === 'ko_KR' && faqKo) {
-        faqKo.style.display = 'block';
-      } else if (this.currentLang === 'ru_RU' && faqRu) {
-        faqRu.style.display = 'block';
-      } else if (this.currentLang === 'id_ID' && faqId) {
-        faqId.style.display = 'block';
-      }
-      
-      // 更新中文FAQ
-      if (faqZh) {
-        const faqZhTitle = faqZh.querySelector('h4');
-        if (faqZhTitle) {
-          faqZhTitle.textContent = '中文';
+      // FAQ 只保留一个区块，按当前语言填入译文
+      const faqLanguage = document.querySelector('#faq-current');
+      if (faqLanguage) {
+        const faqLanguageTitle = faqLanguage.querySelector('h4');
+        if (faqLanguageTitle) {
+          faqLanguageTitle.textContent = LANGUAGE_LABELS[this.currentLang] || '';
         }
-        
-        const faqZhItems = faqZh.querySelectorAll('.faq-item');
-        if (faqZhItems[0]) {
-          const q1 = faqZhItems[0].querySelector('p:nth-child(1)');
-          if (q1) {
-            q1.innerHTML = `<strong>Q1：为什么我在物品栏里查了填入的自定义描述名查不到？</strong>`;
+        const faqItem = faqLanguage.querySelector('.faq-item');
+        if (faqItem) {
+          const question = faqItem.querySelector('p:nth-child(1)');
+          if (question) {
+            const questionText = this.t('faq.question', 'Q1：为什么我在物品栏里查了填入的自定义描述名查不到？');
+            const strong = question.querySelector('strong');
+            if (strong) {
+              strong.textContent = questionText;
+            } else {
+              question.textContent = questionText;
+            }
           }
-          const a1 = faqZhItems[0].querySelector('p:nth-child(2)');
-          if (a1) {
-            a1.textContent = 'A1：您需要输入的是"音乐唱片"（英：Music Disc、日：レコード），然后才能查找。';
+          const answer = faqItem.querySelector('p:nth-child(2)');
+          if (answer) {
+            answer.textContent = this.t('faq.answer', 'A1：您需要输入的是“音乐唱片”，然后才能查找。');
           }
-        }
-      }
-      
-      // 更新英文FAQ
-      if (faqEn) {
-        const faqEnTitle = faqEn.querySelector('h4');
-        if (faqEnTitle) {
-          faqEnTitle.textContent = 'English';
-        }
-        
-        const faqEnItems = faqEn.querySelectorAll('.faq-item');
-        if (faqEnItems[0]) {
-          const q1 = faqEnItems[0].querySelector('p:nth-child(1)');
-          if (q1) {
-            q1.innerHTML = `<strong>Q1: Why can't I find my custom description in the inventory search?</strong>`;
-          }
-          const a1 = faqEnItems[0].querySelector('p:nth-child(2)');
-          if (a1) {
-            a1.textContent = 'A1: You need to search for "Music Disc" (Chinese: 音乐唱片, Japanese: レコード) first, then you can find it.';
-          }
-        }
-      }
-      
-      // 更新日文FAQ
-      if (faqJa) {
-        const faqJaTitle = faqJa.querySelector('h4');
-        if (faqJaTitle) {
-          faqJaTitle.textContent = '日本語';
-        }
-        
-        const faqJaItems = faqJa.querySelectorAll('.faq-item');
-        if (faqJaItems[0]) {
-          const q1 = faqJaItems[0].querySelector('p:nth-child(1)');
-          if (q1) {
-            q1.innerHTML = `<strong>Q1：なぜインベントリ検索でカスタム説明を見つけることができないのですか？</strong>`;
-          }
-          const a1 = faqJaItems[0].querySelector('p:nth-child(2)');
-          if (a1) {
-            a1.textContent = 'A1：最初に「レコード」（中国語：音乐唱片、英語：Music Disc）を検索する必要があります。その後、見つけることができます。';
-          }
-        }
-      }
-      
-      // 更新繁体中文FAQ
-      if (faqZhTw) {
-        const faqZhTwTitle = faqZhTw.querySelector('h4');
-        if (faqZhTwTitle) {
-          faqZhTwTitle.textContent = '繁體中文';
-        }
-        
-        const faqZhTwItems = faqZhTw.querySelectorAll('.faq-item');
-        if (faqZhTwItems[0]) {
-          const q1 = faqZhTwItems[0].querySelector('p:nth-child(1)');
-          if (q1) {
-            q1.innerHTML = `<strong>Q1：為什麼我在物品欄裡查了填入的自定義描述名查不到？</strong>`;
-          }
-          const a1 = faqZhTwItems[0].querySelector('p:nth-child(2)');
-          if (a1) {
-            a1.textContent = 'A1：您需要輸入的是「唱片」（英：Music Disc、日：レコード），然後才能查找。';
+          const image = faqItem.querySelector('img');
+          if (image) {
+            image.src = FAQ_IMAGES[FAQ_IMAGE_GROUPS[this.currentLang] || 'en'];
+            image.alt = this.t('faq.image_alt', this.t('faq.title', 'Frequently Asked Questions'));
           }
         }
       }
@@ -419,14 +468,15 @@ const i18n = {
     });
     
     // 更新描述输入框占位符
-    const descInputs = document.querySelectorAll('input[id^="desc_"]');
+    const descInputs = document.querySelectorAll('[id^="desc_"]');
     descInputs.forEach(input => {
       input.placeholder = this.t('upload.custom_desc', 'Custom description');
     });
     
-    // 更新音乐包名称输入框占位符
+    // 更新音乐包名称输入框标签与占位符
     const zipNameInput = document.getElementById('zipNameInput');
     if (zipNameInput) {
+      zipNameInput.label = this.t('upload.pack_name', 'Music pack name');
       zipNameInput.placeholder = this.t('upload.pack_name_placeholder', 'If not entered, the name of the first uploaded file will be used');
     }
     
@@ -665,50 +715,52 @@ const i18n = {
         changeSourceBtn.textContent = this.t('ffmpeg.change_source', '更换下载源');
       }
     
-    // 更新FFmpeg下载源选择弹窗
-    const ffmpegCdnModal = document.querySelector('.modal .modal-content h3');
-    if (ffmpegCdnModal && ffmpegCdnModal.textContent.includes('FFmpeg')) {
-      const modalContent = ffmpegCdnModal.closest('.modal-content');
-      if (modalContent) {
-        // 更新标题
-        ffmpegCdnModal.textContent = this.t('ffmpeg.select_source', '选择FFmpeg下载源');
-        
-        // 更新检测延迟提示
-        const detectingText = modalContent.querySelector('p');
-        if (detectingText) {
-          detectingText.textContent = this.t('ffmpeg.detecting_latency', '正在检测各下载源的延迟，请稍候...');
+    // 更新FFmpeg下载源选择弹窗（MDUI Dialog）
+    const cdnDialog = document.querySelector('mdui-dialog.wide-dialog');
+    if (cdnDialog && cdnDialog.open) {
+      // 更新标题与副标题
+      cdnDialog.headline = this.t('ffmpeg.select_source', '选择FFmpeg下载源');
+      cdnDialog.description = this.t('ffmpeg.detecting_latency', '正在检测各下载源的延迟，请稍候...');
+
+      // 更新刷新提示
+      const reloadNote = cdnDialog.querySelector('.dialog-reload-note');
+      if (reloadNote) {
+        reloadNote.textContent = this.t('ffmpeg.cdn.reload_note', '只有刷新页面后才会真正的更换下载源');
+      }
+
+      // 更新必需说明
+      const requiredNote = cdnDialog.querySelector('.ffmpeg-required-note');
+      if (requiredNote) {
+        requiredNote.textContent = this.t('ffmpeg.required_note', '转换音频格式必须的东西，如果不下载将无法转换音频格式');
+      }
+
+      // 更新按钮文本
+      const selectFastestBtn = cdnDialog.querySelector('#cdnAutoSelectBtn');
+      if (selectFastestBtn) {
+        selectFastestBtn.textContent = this.t('ffmpeg.select_fastest', '选择最快源');
+      }
+      const cancelCdnBtn = cdnDialog.querySelector('#cdnCancelBtn');
+      if (cancelCdnBtn) {
+        cancelCdnBtn.textContent = this.t('modal.cancel', '取消');
+      }
+
+      // 更新表格内容
+      const cdnTable = cdnDialog.querySelector('table');
+      if (cdnTable) {
+        // 更新表头
+        const thElements = cdnTable.querySelectorAll('th');
+        if (thElements.length >= 4) {
+          thElements[0].textContent = this.t('ffmpeg.cdn.download_source', '下载源');
+          thElements[1].textContent = this.t('ffmpeg.cdn.latency', '延迟');
+          thElements[2].textContent = this.t('ffmpeg.cdn.status', '状态');
+          thElements[3].textContent = this.t('ffmpeg.cdn.action', '操作');
         }
-        
-        // 更新必需说明
-        const requiredNote = modalContent.querySelector('.ffmpeg-required-note');
-        if (requiredNote) {
-          requiredNote.textContent = this.t('ffmpeg.required_note', '转换音频格式必须的东西，如果不下载将无法转换音频格式');
-        }
-        
-        // 更新选择最快源按钮
-        const selectFastestBtn = modalContent.querySelector('.btn.confirm');
-        if (selectFastestBtn) {
-          selectFastestBtn.textContent = this.t('ffmpeg.select_fastest', '选择最快源');
-        }
-        
-        // 更新表格内容
-        const cdnTable = modalContent.querySelector('table');
-        if (cdnTable) {
-          // 更新表头
-          const thElements = cdnTable.querySelectorAll('th');
-          if (thElements.length >= 4) {
-            thElements[0].textContent = this.t('ffmpeg.cdn.download_source', '下载源');
-            thElements[1].textContent = this.t('ffmpeg.cdn.latency', '延迟');
-            thElements[2].textContent = this.t('ffmpeg.cdn.status', '状态');
-            thElements[3].textContent = this.t('ffmpeg.cdn.action', '操作');
-          }
-          
-          // 更新选择按钮
-          const selectButtons = cdnTable.querySelectorAll('.cdn-select-btn');
-          selectButtons.forEach(btn => {
-            btn.textContent = this.t('ffmpeg.cdn.select', '选择');
-          });
-        }
+
+        // 更新选择按钮
+        const selectButtons = cdnTable.querySelectorAll('.cdn-select-btn');
+        selectButtons.forEach(btn => {
+          btn.textContent = this.t('ffmpeg.cdn.select', '选择');
+        });
       }
     }
     
@@ -782,18 +834,7 @@ const i18n = {
     }
     
     // 更新语言栏标签和下拉选择框
-    const langLabels = document.querySelectorAll('.language-selector span');
-    langLabels.forEach(label => {
-      if (label.textContent.includes(':')) {
-        label.textContent = this.t('language.label', 'Language') + ': ';
-      }
-    });
-    
-    // 更新下拉选择框的选中状态
-    const langSelect = document.querySelector('.language-selector select');
-    if (langSelect && langSelect.value !== this.currentLang) {
-      langSelect.value = this.currentLang;
-    }
+    this.syncLanguageSelector(this.currentLang);
     
     // 更新超过时长警告文本
     const durationExceededWarnings = document.querySelectorAll('.duration-exceeded-warning');
@@ -877,108 +918,217 @@ const i18n = {
   }
 };
 
+// ---- 与同域名其它工具共享语言记录 ----
+// 统一使用 mcnekoLanguage，Path=/ 且不写 Domain：同一主机下所有路径和端口都能读取。
+const LANGUAGE_COOKIE = 'mcnekoLanguage';
+const LANGUAGE_COOKIE_SECONDS = 60 * 60 * 24 * 365;
+// 兼容各工具历史语言 Cookie，命中后提升为共享记录
+const LEGACY_LANGUAGE_COOKIES = ['wallpaperLanguage', 'achievementLanguage', 'langKeyLanguage', 'skinpackLanguage'];
+// 借 localStorage 的 storage 事件广播给同源其它标签页
+const LANGUAGE_SYNC_KEY = 'mcnekoLanguageSync';
+// 本工具旧版本 localStorage.language 使用的语言代码
+const LEGACY_LANGUAGE_CODES = {
+  zh_CN: 'zh_hans', zh_TW: 'zh_hant', en_US: 'en_us', ja_JP: 'ja', ko_KR: 'ko', ru_RU: 'ru', id_ID: 'id'
+};
+// 已应用到页面的共享语言，用于判断是否需要跟随其它标签页
+let appliedLanguageBaseline = '';
+
+function readCookie(name) {
+  try {
+    const part = document.cookie.split('; ').find(item => item.startsWith(`${name}=`));
+    return part ? decodeURIComponent(part.slice(name.length + 1)) : '';
+  } catch (error) {
+    return '';
+  }
+}
+
+// 只读取共享记录，不在读取时写入
+function readSharedLanguage() {
+  const shared = readCookie(LANGUAGE_COOKIE);
+  if (isLanguage(shared)) return { code: shared, legacy: '' };
+  for (const name of LEGACY_LANGUAGE_COOKIES) {
+    const code = readCookie(name);
+    if (isLanguage(code)) return { code: code, legacy: name };
+  }
+  return { code: '', legacy: '' };
+}
+
+function readLegacyLocalLanguage() {
+  try {
+    const code = localStorage.getItem('language');
+    if (!code) return '';
+    return isLanguage(code) ? code : (LEGACY_LANGUAGE_CODES[code] || '');
+  } catch (error) {
+    return '';
+  }
+}
+
+// 手动切换或迁移历史记录时才写入共享记录，并广播给同源其它标签页
+function saveLanguageCookie(code) {
+  const secure = location.protocol === 'https:' ? '; Secure' : '';
+  try {
+    document.cookie = `${LANGUAGE_COOKIE}=${encodeURIComponent(code)}; Max-Age=${LANGUAGE_COOKIE_SECONDS}; Path=/; SameSite=Lax${secure}`;
+    localStorage.setItem(LANGUAGE_SYNC_KEY, `${code}:${Date.now()}`);
+    localStorage.setItem('language', code);
+  } catch (error) {
+    console.error('Error saving language:', error);
+  }
+  appliedLanguageBaseline = code;
+}
+
+// 跟随其它标签页/工具的切换：只刷新本页，不再写 Cookie 或广播，避免来回弹
+function watchSharedLanguage(apply) {
+  const follow = code => {
+    if (!isLanguage(code)) return;
+    if (code === i18n.currentLang) {
+      appliedLanguageBaseline = code;
+      return;
+    }
+    Promise.resolve(apply(code)).then(applied => {
+      if (applied) appliedLanguageBaseline = code;
+    }).catch(function() {});
+  };
+  window.addEventListener('storage', function(event) {
+    if (event.key === LANGUAGE_SYNC_KEY && event.newValue) {
+      follow(String(event.newValue).split(':')[0]);
+    }
+  });
+  // Cookie 没有变更事件，页面重新可见/获焦时重读兜底（跨端口也能同步）
+  const recheck = function() {
+    const shared = readSharedLanguage();
+    if (shared.code && shared.code !== appliedLanguageBaseline) {
+      follow(shared.code);
+    }
+  };
+  document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) recheck();
+  });
+  window.addEventListener('focus', recheck);
+}
+
+// 地址栏 ?lang= 直接指定界面语言：优先于共享记录和浏览器语言，只接受已支持的语言代码
+function languageFromURL(search) {
+  try {
+    const value = new URLSearchParams(search).get('lang');
+    const code = value ? value.trim().toLowerCase() : '';
+    return isLanguage(code) ? code : '';
+  } catch (error) {
+    return '';
+  }
+}
+
+// 把当前语言写回地址栏 ?lang=，保留其它参数与锚点
+function syncLanguageParam(code) {
+  try {
+    const url = new URL(location.href);
+    if (url.searchParams.get('lang') === code) return;
+    url.searchParams.set('lang', code);
+    history.replaceState(history.state, '', url);
+  } catch (error) {}
+}
+
+// 按浏览器语言列表匹配，识别不了时使用英语
+function matchLanguage(tags) {
+  for (const tag of tags || []) {
+    const parts = String(tag).toLowerCase().split('-').filter(Boolean);
+    const languageTag = parts[0];
+    const rest = parts.slice(1);
+    if (languageTag === 'yue' || (languageTag === 'zh' && rest.indexOf('yue') !== -1)) return 'yue';
+    if (languageTag === 'zh' && rest.indexOf('meme') !== -1) return 'zh_meme';
+    if (languageTag === 'ja') return 'ja';
+    if (languageTag === 'ko') return 'ko';
+    if (languageTag === 'en') return 'en_us';
+    if (languageTag === 'ru') return 'ru';
+    if (languageTag === 'de') return 'de';
+    if (languageTag === 'id' || languageTag === 'in') return 'id';
+    if (languageTag === 'zh') {
+      return rest.indexOf('hant') !== -1 || rest.some(function(part) {
+        return ['tw', 'hk', 'mo'].indexOf(part) !== -1;
+      }) ? 'zh_hant' : 'zh_hans';
+    }
+  }
+  return 'en_us';
+}
+
+function detectSystemLanguage() {
+  const languages = navigator.languages && navigator.languages.length
+    ? navigator.languages
+    : [navigator.language || navigator.userLanguage || ''];
+  return matchLanguage(languages);
+}
+
 // 初始化i18n
 window.addEventListener('DOMContentLoaded', function() {
-  // 自动检测系统语言
-  function detectSystemLanguage() {
-    const systemLang = navigator.language || navigator.userLanguage;
-    const langCode = systemLang.toLowerCase();
-    
-    // 检测语言
-    if (langCode.includes('zh')) {
-      return 'zh_CN';
-    } else if (langCode.includes('ja')) {
-      return 'ja_JP';
-    } else if (langCode.includes('ko')) {
-      return 'ko_KR';
-    } else if (langCode.includes('ru')) {
-      return 'ru_RU';
-    } else if (langCode.includes('id')) {
-      return 'id_ID';
-    } else {
-      // 默认使用英语
-      return 'en_US';
-    }
-  }
-  
-  // 从localStorage获取语言设置，如果没有则检测系统语言
-  const savedLang = localStorage.getItem('language') || detectSystemLanguage();
-  i18n.init(savedLang);
-  
-  // 创建语言选择栏
-  const langContainer = document.createElement('div');
-  langContainer.className = 'language-selector';
-  langContainer.style.cssText = `
-    display: flex;
-    gap: 10px;
-    justify-content: center;
-    align-items: center;
-    margin-top: 10px;
-    margin-bottom: 20px;
-    padding: 8px 16px;
-    background-color: #f5f5f5;
-    border-radius: 20px;
-    max-width: 400px;
-    margin-left: auto;
-    margin-right: auto;
-  `;
-  
-  // 添加语言标签
-  const langLabel = document.createElement('span');
-  langLabel.textContent = i18n.t('language.label', 'Language') + ': ';
-  langLabel.style.cssText = `
-    font-size: 14px;
-    color: #666;
-  `;
-  langContainer.appendChild(langLabel);
-  
-  // 创建下拉选择框
-  const langSelect = document.createElement('select');
-  langSelect.style.cssText = `
-    padding: 6px 12px;
-    border: 1px solid #ddd;
-    border-radius: 12px;
-    background-color: white;
-    color: #333;
-    cursor: pointer;
-    font-size: 14px;
-    transition: all 0.2s ease;
-  `;
-  
-  // 语言选项
-  const languages = [
-    { code: 'zh_CN', name: '简体中文' },
-    { code: 'zh_TW', name: '繁體中文' },
-    { code: 'en_US', name: 'English' },
-    { code: 'ja_JP', name: '日本語' },
-    { code: 'ko_KR', name: '한국어' },
-    { code: 'ru_RU', name: 'Русский' },
-    { code: 'id_ID', name: 'Indonesia' }
-  ];
-  
-  // 添加语言选项到下拉框
-  languages.forEach(lang => {
-    const option = document.createElement('option');
-    option.value = lang.code;
-    option.textContent = lang.name;
-    if (savedLang === lang.code) {
-      option.selected = true;
-    }
-    langSelect.appendChild(option);
+  // 语言切换：与同域其它工具一致的图标按钮 + 下拉菜单（mdui-dropdown + mdui-menu）
+  const langDropdown = document.createElement('mdui-dropdown');
+  langDropdown.className = 'language-dropdown';
+
+  // 触发器：圆形图标按钮，悬停提示当前语言
+  const langTrigger = document.createElement('mdui-button');
+  langTrigger.setAttribute('slot', 'trigger');
+  langTrigger.setAttribute('variant', 'text');
+  langTrigger.setAttribute('icon-only', '');
+  const initialHint = i18n.languageHint('zh_hans');
+  langTrigger.setAttribute('aria-label', initialHint);
+
+  const langTooltip = document.createElement('mdui-tooltip');
+  langTooltip.setAttribute('content', initialHint);
+  const langIcon = document.createElement('span');
+  langIcon.className = 'material-symbols-outlined';
+  langIcon.setAttribute('aria-hidden', 'true');
+  langIcon.textContent = 'translate';
+  langTooltip.appendChild(langIcon);
+  langTrigger.appendChild(langTooltip);
+
+  // 下拉菜单：单选态菜单，语言清单与同域名其它工具保持一致
+  const langMenu = document.createElement('mdui-menu');
+  langMenu.className = 'language-menu';
+  langMenu.setAttribute('selects', 'single');
+  LANGUAGE_CODES.forEach(function(code) {
+    const item = document.createElement('mdui-menu-item');
+    item.setAttribute('value', code);
+    item.textContent = LANGUAGE_LABELS[code];
+    langMenu.appendChild(item);
   });
-  
-  // 监听选择变化
-  langSelect.addEventListener('change', function() {
-    const selectedLang = this.value;
-    i18n.changeLang(selectedLang);
+
+  // 菜单项选中后派发 change；菜单项内部焦点元素会拦截 click，所以监听菜单而不是逐项
+  langMenu.addEventListener('change', function() {
+    const code = langMenu.value;
+    if (!code || code === i18n.currentLang) return;
+    i18n.changeLang(code);
   });
-  
-  langContainer.appendChild(langSelect);
-  
-  // 添加到页面（在标题之后）
+
+  langDropdown.appendChild(langTrigger);
+  langDropdown.appendChild(langMenu);
+
+  // 优先放进 MDUI 顶栏右侧；没有顶栏时退回标题下方
+  const topbarActions = document.querySelector('.topbar-actions');
   const container = document.querySelector('.container');
   const h1 = document.querySelector('h1');
-  if (container && h1) {
-    container.insertBefore(langContainer, h1.nextSibling);
+  if (topbarActions) {
+    topbarActions.appendChild(langDropdown);
+  } else if (container && h1) {
+    container.insertBefore(langDropdown, h1.nextSibling);
   }
+  
+  // 地址栏 ?lang= → 共享记录 → 历史 Cookie → 旧 localStorage → 浏览器语言
+  const urlLanguage = languageFromURL(location.search);
+  const shared = readSharedLanguage();
+  const legacyLocal = (urlLanguage || shared.code) ? '' : readLegacyLocalLanguage();
+  const initial = urlLanguage || shared.code || legacyLocal || detectSystemLanguage();
+  appliedLanguageBaseline = shared.code;
+  
+  i18n.init(initial).then(function(applied) {
+    i18n.syncLanguageSelector(applied);
+    // 首次成功加载后，把历史记录或旧本地记录提升为共享记录（地址栏已明确指定的不覆盖共享记录）
+    if (applied === initial && !urlLanguage && (shared.legacy || legacyLocal)) {
+      saveLanguageCookie(applied);
+    }
+    watchSharedLanguage(function(code) {
+      return i18n.loadLangData(code).then(function(applied) {
+        if (applied) i18n.syncLanguageSelector(code);
+        return applied;
+      });
+    });
+  });
 });

@@ -1,0 +1,272 @@
+{
+  "footerFirst": "声明：本站与微软公司和 Mojang 无任何从属关系",
+  "footerOperated": "由 <a href=\"https://meowco.cn\" target=\"_blank\" rel=\"nofollow noopener\">MeowcoQAQ</a> 运营",
+  "qqGroup": "QQ群组",
+  "moreTools": "更多工具",
+  "title": "我的世界音乐唱片替换工具（基岩版）",
+  "meta": {
+    "description": "我的世界基岩版音乐唱片替换工具，支持上传ogg格式音频和PNG格式图片，生成mcpack资源包",
+    "keywords": "Minecraft,我的世界,基岩版,Bedrock,音乐,唱片,替换,工具,mcpack,资源包,音乐包"
+  },
+  "header": {
+    "title": "我的世界音乐唱片替换工具（基岩版）"
+  },
+  "info": {
+    "toggle": "介绍信息",
+    "info": "信息",
+    "developer": "开发者：",
+    "community": "社区：",
+    "source_code": "源代码：",
+    "what_is_this": "此网站用途？",
+    "what_is_this_desc": "这个网站提供生成我的世界基岩版唱片替换功能",
+    "how_to_use": "如何使用该工具？",
+    "how_to_use_desc": "只需要将ogg格式的音频上传即可，需要注意下面的最高支持时间",
+    "why_cant_upload": "为什么我无法上传或下载？",
+    "why_cant_upload_desc1": "请使用 Chromium 内核的浏览器进行操作，例如 Google Chrome、Microsoft Edge",
+    "why_cant_upload_desc2": "请确保您上传了正确的格式",
+    "not_ogg_format": "我上传的音频格式不是ogg，有转换格式的工具吗？",
+    "not_ogg_format_desc": "有的，点击这里查看",
+    "thanks": "感谢",
+    "thanks_desc": "感谢此视频给我带来的启发以及文件提供",
+    "faq": "常见问题",
+    "faq_desc": "点击这里查看",
+    "video": "此视频"
+  },
+  "faq": {
+    "title": "常见问题",
+    "question": "Q1：为什么我在物品栏里查了填入的自定义描述名查不到？",
+    "answer": "A1：您需要输入的是\"音乐唱片\"，然后才能查找。",
+    "image_alt": "物品栏查找示例"
+  },
+  "upload": {
+    "title": "上传音乐文件",
+    "single_upload": "单个音乐上传",
+    "disc_upload": "上传唱片音乐",
+    "music_pack_info": "音乐包信息",
+    "select_audio": "选择音频（不上传即为保持原版音乐）",
+    "duration_warning": "此名字的乐曲对应时长不能超过",
+    "custom_desc": "自定义描述（默认自动填入文件名）",
+    "icon_label": "音乐包图标",
+    "select_icon": "选择图标",
+    "auto_convert": "启用自动转换图片格式",
+    "audio_conversion": "启用音频格式转换",
+    "pack_success": "打包成功！",
+    "duration_check": "启用音频时长检查",
+    "image_size_modify": "启用物品展示图像素修改",
+    "pixels": "像素",
+    "pack_name": "音乐包名称",
+    "pack_name_placeholder": "未输入则使用第一个上传文件的名字",
+    "item_image": "选择物品展示图（不上传即为保持原版材质）",
+    "selected_image": "已选择图片：",
+    "selected_image_converted": "已选择图片：{{filename}}（已转换）",
+    "selected_icon": "已选择图标：",
+    "selected_icon_converted": "已选择图标：{{filename}}（已转换）",
+    "delete": "删除",
+    "edit": "编辑",
+    "selected_audio": "已选择音频：",
+    "converted": "（已转换）",
+    "resized": "（已调整大小）",
+    "audio_conversion_not_available": "该功能目前有问题，目前无法使用",
+    "use_first_item_image_as_icon": "使用第一个上传的物品展示图作为音乐包图标",
+    "processing": "处理中",
+    "detecting_duration": "正在识别音频时间中...",
+    "duration_detection_failed": "音频时长检测失败，请确保上传的是有效的音频文件",
+    "resource_pack_title": "上传资源包",
+    "select_resource_pack": "选择资源包",
+    "resource_pack_note": "仅适用于之前在此工具生成的资源包",
+    "confirm_upload": "确认上传",
+    "confirm_upload_message": "上传资源包后将会把目前选择的音乐和物品展示图取消选择，确定要上传资源包吗？",
+    "select_mcpack_zip_format": "请选择 .mcpack 或 .zip 格式的文件"
+  },
+  "batch_upload": {
+    "title": "批量上传",
+    "image_title": "批量上传物品展示图",
+    "audio_title": "批量上传音频",
+    "select_images": "选择多张图片",
+    "select_audios": "选择多个音频",
+    "select_all_images": "一键选择所有图片到目标位置",
+    "select_all_audios": "一键选择所有音乐到目标位置",
+    "select_all": "选择所有",
+    "select_target": "选择目标文件名",
+    "no_selection": "暂时不选",
+    "no_selection_error": "您还没有选择目标音乐或物品展示图",
+    "no_files_uploaded": "您需要先上传音乐或图片",
+    "confirm": "确定",
+    "processed": "已处理",
+    "confirm_replace_audio": "该位置目前已有音乐，确定要选择吗？",
+    "confirm_replace_image": "该位置目前已有物品展示图，确定要选择吗？",
+    "detecting_duration": "检测时长中...",
+    "max_duration": "最多",
+    "item_image": "物品展示图",
+    "selected": "[已选择]",
+    "select_all_success": "选择操作已完成",
+    "duration_exceeded_confirm": "有音乐超过了限制时长，确定要继续吗？",
+    "select_normal": "仅选择不超过时长",
+    "no_normal_files": "没有不超过时长的文件",
+    "confirm_replace_audio_plural": "有 {{count}} 个音乐 目标已有选择，确定覆盖吗？",
+    "confirm_replace_image_plural": "有 {{count}} 个图片 目标已有选择，确定覆盖吗？",
+    "duration_exceeded_confirm_plural": "有 {{count}} 首音乐超过了时间限制，确定要选择吗？",
+    "process_normal_duration": "仅处理合理时长",
+    "success": "成功",
+    "music": "个音乐",
+    "image": "个图片",
+    "music_exceeded_duration": "首音乐超过了时间限制，确定要选择吗？",
+    "only_valid_duration": "仅处理合理时长",
+    "no_valid_files": "没有符合时长要求的音乐文件",
+    "processing_files": "正在处理文件...",
+    "current_file": "当前文件："
+  },
+  "buttons": {
+    "generate": "生成mcpack音乐包"
+  },
+  "notices": {
+    "title": "注意事项",
+    "notice1": "每个乐曲选择按钮下方都标明了限制时长，如果上传的乐曲超过了限制，会直接被游戏强制停止播放",
+    "notice2": "部分浏览器会在文件名结尾增加.zip，如果遇到这种情况，需要自行去除",
+    "slow_conversion": "内置的音频格式转换工具会比较慢"
+  },
+  "tools": {
+    "title": "转换格式的工具",
+    "description": "如果您要上传的是非 .ogg 格式的文件，则推荐使用以下在线转换工具："
+  },
+  "background": {
+    "notice": "背景图来源互联网，如果侵权请访问我的个人网站获取联系邮箱"
+  },
+  "errors": {
+    "ogg_format": "错误：格式必须为 .ogg",
+    "ogg_format_disabled": "错误：非ogg格式",
+    "png_format": "错误：格式必须为 .png",
+    "duration_exceeded": "错误：音频时长不能超过",
+    "duration_exceeded_label": "（超过限制时长）",
+    "no_files": "请先上传音频",
+    "error": "错误",
+    "must_be_image": "选择的必须是图片",
+    "must_be_png": "格式必须是png",
+    "browser_not_support_conversion": "浏览器不支持音频转换，将直接使用原始文件",
+    "audio_conversion_failed": "音频转换失败，请确保上传的是有效的音频文件",
+    "file_processing_failed": "文件处理失败，请重试",
+    "image_loading_failed": "图片加载失败",
+    "image_processing_failed": "图片处理失败，请重试",
+    "image_format_not_supported": "图片格式不支持",
+    "please_upload_image": "请上传图片文件",
+    "audio_conversion_cannot_disable": "音频格式转换功能不能关闭",
+    "browser_not_support_media_recorder": "浏览器不支持音频转换"
+  },
+  "modal": {
+    "confirm_delete": "确认删除",
+    "confirm_delete_icon": "确认删除图标吗？",
+    "confirm_delete_message": "确定要删除此文件吗？",
+    "delete_confirm": "确定要删除这个文件吗？",
+    "delete": {
+      "confirm_message": "确定要删除此文件吗？",
+      "note": "此操作不会删除本地任何文件"
+    },
+    "confirm_cancel": "确认取消",
+    "confirm_cancel_message": "确定要取消当前的音频转换吗？",
+    "confirm": "确认",
+    "cancel": "取消",
+    "duration_check": {
+      "warning_title": "警告",
+      "warning_message1": "直接使用唱片机播放超过时间的音乐时将会被强制停止播放",
+      "warning_message2": "只有用指令播放时才可以播放更长的时长",
+      "warning_message3": "只有用指令播放时才可以播放更长的时长，确定要添加吗？",
+      "still_disable": "仍要关闭",
+      "still_select": "仍要选择"
+    },
+    "conversion": {
+      "title": "音频转换",
+      "cancel": "取消转换",
+      "processing": "正在将",
+      "to": "转换成",
+      "converting": "转换中..."
+    },
+    "resource_pack": {
+      "importing": "正在导入中...",
+      "import_success": "资源包导入成功！"
+    },
+    "crop": {
+      "title": "裁剪图片",
+      "confirm": "确认裁剪"
+    },
+    "ffmpeg": {
+      "select_source": "选择FFmpeg下载源",
+      "detecting_latency": "正在检测各下载源的延迟，请稍候...",
+      "select_fastest": "选择最快源",
+      "load_ffmpeg": "加载FFmpeg",
+      "downloading": "正在下载FFmpeg核心文件，请稍候..."
+    },
+    "success": "成功",
+    "processing": "处理中"
+  },
+  "ffmpeg": {
+    "ready": "FFmpeg已就绪",
+    "not_loaded": "FFmpeg未加载",
+    "loading": "FFmpeg加载中...",
+    "checking_status": "FFmpeg状态检查中...",
+    "loading_text": "加载中...",
+    "loading_library": "正在加载FFmpeg库...",
+    "required_note": "转换音频格式必须的东西，如果不下载将无法转换音频格式",
+    "first_load_note": "首次加载较慢，需要耐心等待",
+    "auto_select_countdown": "{seconds} 秒后，将自动选择最快的源",
+    "cdn": {
+      "available": "可用",
+      "unavailable": "不可用",
+      "select": "选择",
+      "selected": "已选择",
+      "download_source": "下载源",
+      "latency": "延迟",
+      "status": "状态",
+      "action": "操作",
+      "all_unavailable": "所有下载源都不可用，请检查网络连接",
+      "all_unavailable_no_conversion": "因FFmpeg所有下载源均不可用，无法启用此功能",
+      "cannot_auto_select": "无法自动选择，请手动选择一个下载源",
+      "test_not_ready": "测试结果尚未就绪，请稍后再试",
+      "reload_note": "只有刷新页面后才会真正的更换下载源"
+    },
+    "error": {
+      "title": "FFmpeg加载失败",
+      "message": "目前所有FFmpeg下载源均不可用，将仅允许选择 .ogg 音频格式",
+      "refresh": "刷新页面",
+      "cancel": "取消"
+    },
+    "fallback_to_browser": "请尝试更换其它FFmpeg下载源",
+    "non_ogg_format": "错误：非 .ogg 格式（未启用音频转换开关）",
+    "unsaved_changes": "你所做的更改可能未保存",
+    "change_source": "更换下载源",
+    "select_source": "选择FFmpeg下载源",
+    "detecting_latency": "正在检测各下载源的延迟，请稍候...",
+    "select_fastest": "选择最快源"
+  },
+  "language": {
+    "label": "语言",
+    "zh_hans": "简体中文",
+    "zh_meme": "梗体中文",
+    "zh_hant": "繁體中文",
+    "yue": "粵語",
+    "lzh": "文言",
+    "lzh_hans": "简体文言",
+    "ja": "日本語",
+    "ko": "한국어",
+    "en_us": "English (US)",
+    "ru": "Русский",
+    "id": "Bahasa Indonesia",
+    "de": "Deutsch"
+  },
+  "command": {
+    "title": "播放指令生成",
+    "play": "播放指令",
+    "stop": "停止播放指令",
+    "placeholder": "指令将显示在这里...",
+    "generate": "生成指令",
+    "copy": "复制指令",
+    "error": {
+      "no_audio": "请先上传音频文件"
+    },
+    "copied": "指令已复制到剪贴板！"
+  },
+  "reset": {
+    "button": "重置所有上传",
+    "confirm_message": "确定要重置所有上传的文件和设置吗？此操作不可撤销。",
+    "success": "重置成功！所有上传的文件和设置已恢复默认状态。"
+  }
+}

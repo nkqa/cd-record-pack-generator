@@ -1,803 +1,727 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="mdui-theme-dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="我的世界基岩版音乐唱片替换工具，支持上传ogg格式音频和PNG格式图片，生成mcpack资源包">
     <meta name="keywords" content="Minecraft,我的世界,基岩版,Bedrock,音乐,唱片,替换,工具,mcpack,资源包,音乐包">
+    <meta name="robots" content="index, follow">
     <link rel="icon" href="./favicon.ico" type="image/x-icon">
-    <title>我的世界音乐唱片替换工具（基岩版）</title>
-    <script>
-        // 页面加载时更新meta标签内容
-        document.addEventListener('DOMContentLoaded', function() {
-            document.querySelector('meta[name="description"]').setAttribute('content', i18n.t('meta.description', '我的世界基岩版音乐唱片替换工具，支持上传ogg格式音频和PNG格式图片，生成mcpack资源包'));
-            document.querySelector('meta[name="keywords"]').setAttribute('content', i18n.t('meta.keywords', 'Minecraft,我的世界,基岩版,Bedrock,音乐,唱片,替换,工具,mcpack,资源包,音乐包'));
-            document.querySelector('title').textContent = i18n.t('title', '我的世界音乐唱片替换工具（基岩版）');
-        });
-    </script>
+    <title>我的世界音乐唱片替换工具（基岩版） - Minecraft(我的世界)MCNeko中文论坛</title>
+    <link rel="canonical" href="https://www.mcneko.com/tools/cdpack/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="我的世界音乐唱片替换工具（基岩版）">
+    <meta property="og:url" content="https://www.mcneko.com/tools/cdpack/">
+    <meta property="og:title" content="我的世界音乐唱片替换工具（基岩版） - Minecraft(我的世界)MCNeko中文论坛">
+    <meta property="og:description" content="我的世界基岩版音乐唱片替换工具，支持上传ogg格式音频和PNG格式图片，生成mcpack资源包">
+    <meta property="og:locale" content="zh_CN">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="我的世界音乐唱片替换工具（基岩版） - Minecraft(我的世界)MCNeko中文论坛">
+    <meta name="twitter:description" content="我的世界基岩版音乐唱片替换工具，支持上传ogg格式音频和PNG格式图片，生成mcpack资源包">
+    <script id="structuredData" type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"我的世界音乐唱片替换工具（基岩版）","url":"https://www.mcneko.com/tools/cdpack/","description":"我的世界基岩版音乐唱片替换工具，支持上传ogg格式音频和PNG格式图片，生成mcpack资源包","applicationCategory":"UtilityApplication","operatingSystem":"Web","isAccessibleForFree":true,"inLanguage":["zh-CN","zh-TW","yue-Hant-HK","lzh-Hant","lzh-Hans","ja-JP","ko-KR","en-US","ru-RU","id-ID","de-DE"]}</script>
+    <link rel="preconnect" href="https://cdn.jsdmirror.com">
+    <link rel="preconnect" href="https://gstatic.aby.pub" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdmirror.com/npm/mdui@2/mdui.css">
+    <link rel="stylesheet" href="https://gstatic.aby.pub/css2?family=Material+Icons&family=Material+Symbols+Outlined:FILL@0..1&display=swap">
+    <script src="https://cdn.jsdmirror.com/npm/mdui@2/mdui.global.js"></script>
+    <script>mdui.setColorScheme('#ff9800');</script>
+    <link rel="stylesheet" href="./static/css/fonts.css">
+    <link rel="stylesheet" href="./static/css/style.css">
     <script src="./static/jszip/jszip.min.js"></script>
     <script src="./static/jszip/FileSaver.min.js"></script>
+    <script src="./static/i18n/simplified.js"></script>
     <script src="./static/i18n/i18n.js"></script>
-
-
-    <script>
-         var link = document.createElement('link');
-         link.rel = 'stylesheet';
-         link.href = 'https://static.mcneko.com/font-must.css';
-         document.head.appendChild(link);
-     </script>
-    <link rel="stylesheet" href="./static/css/style.css">
-    <script type="text/javascript">
-        (function(c,l,a,r,i,t,y){
-            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-        })(window, document, "clarity", "script", "o11hourj5x");
-    </script>
+    <script src="/static/js/clarity.js"></script>
+    <script src="./static/js/sw-register.js"></script>
 </head>
 <body>
     <!-- 加载遮罩层 -->
-    <div id="loadingOverlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(255, 255, 255, 0.9); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999;">
-        <div style="width: 300px; height: 4px; background-color: #f0f0f0; border-radius: 2px; overflow: hidden;">
-            <div id="loadingBar" style="width: 0%; height: 100%; background-color: #4CAF50; transition: width 0.3s ease;"></div>
-        </div>
-        <div style="margin-top: 20px; font-size: 16px; color: #333;">Loading...</div>
-        <div id="ffmpegLoading" style="margin-top: 10px; font-size: 14px; color: #666; display: none;"></div>
-        <script>
-            document.addEventListener('DOMContentLoaded', function() {
-                document.getElementById('ffmpegLoading').textContent = i18n.t('ffmpeg.loading_library', '正在加载FFmpeg库...');
-            });
-        </script>
-        <div style="width: 300px; height: 2px; background-color: #f0f0f0; border-radius: 1px; overflow: hidden; margin-top: 5px; display: none;">
-            <div id="ffmpegLoadingBar" style="width: 0%; height: 100%; background-color: #2196F3; transition: width 0.1s ease;"></div>
+    <div id="loadingOverlay" class="page-loading" role="status" aria-live="polite">
+        <div class="page-loading-body">
+            <mdui-circular-progress></mdui-circular-progress>
+            <mdui-linear-progress id="loadingBar" class="loading-track" value="0"></mdui-linear-progress>
+            <div id="ffmpegLoading" class="page-loading-text">正在加载 FFmpeg 库...</div>
         </div>
     </div>
-    
-    <div class="container">
-        <h1>我的世界音乐唱片替换工具（基岩版）</h1>
-        <div id="ffmpegStatus" class="ffmpeg-status">
-            <span id="ffmpegStatusDot" class="status-dot"></span>
-            <span id="ffmpegStatusText" class="status-text">FFmpeg状态检查中...</span>
-            <button id="changeFfmpegSourceBtn" class="change-source-btn" onclick="changeFfmpegSource()">更换下载源</button>
-            <script>
-                // 更新更换下载源按钮文本
-                document.getElementById('changeFfmpegSourceBtn').textContent = i18n.t('ffmpeg.change_source', '更换下载源');
-            </script>
-        </div>
-        
-        <!-- 介绍部分 -->
-        <div class="info-section">
-            <button class="info-toggle" onclick="toggleInfo()">
-                <span class="toggle-icon">▼</span> <span id="infoTitle">信息</span>
-                <script>
-                    document.addEventListener('DOMContentLoaded', function() {
-                        document.getElementById('infoTitle').textContent = i18n.t('info.info', '信息');
-                    });
-                </script>
-            </button>
-            <div class="info-content" style="display: none;">
-                <p>开发者：<a href="https://meowco.cn" target="_blank">Meowco</a></p>
-                <p>社区：<a href="https://www.mcneko.com" target="_blank">www.mcneko.com</a></p>
-                <p>源代码: <a href="https://github.com/nkqa/cd-record-pack-generator/" target="_blank" rel="nofollow">GitHub</a></p>
-                <h3>这个网站的用途是什么？</h3>
-                <p>这个网站提供生成我的世界基岩版唱片替换功能</p>
-                <h3>怎么使用该工具？</h3>
-                <p>只需要将ogg格式的音频上传即可，需要注意下面的最高支持时间</p>
-                <h3>为什么我无法上传或下载？</h3>
-                <p>请使用 <font color="red">Chromium</font> 内核的浏览器进行操作，例如 <font color="red">Google Chrome、Microsoft Edge</font></p>
-                <p>请确保您上传了正确的格式</p>
-                <h3>我上传的音频格式不是ogg，有转换格式的工具吗？</h3>
-                <p>有的，<a href="#convert-tools" onclick="smoothScroll('convert-tools'); return false;">点击这里</a>查看</p>
-                <h3>感谢</h3>
-                <p>感谢由<a href="https://www.bilibili.com/video/BV1DSBRYrE6N/" target="_blank" rel="nofollow">此视频</a>给我带来的启发以及文件提供</p>
-                
-                <h3>常见问题</h3>
-                <p><a href="#faq" onclick="smoothScroll('faq'); return false;">点击这里</a>查看</p>
+
+    <mdui-top-app-bar class="topbar">
+        <a class="brand" href="./">
+            <span class="material-symbols-outlined brand-icon" aria-hidden="true">album</span>
+            <span>MCNeko <span class="brand-sub">唱片替换工具</span></span>
+        </a>
+        <mdui-top-app-bar-title class="bar-spacer"></mdui-top-app-bar-title>
+        <div class="topbar-actions"></div>
+    </mdui-top-app-bar>
+
+    <main class="page">
+        <div class="intro">
+            <div class="intro-copy">
+                <div class="eyebrow">MINECRAFT BEDROCK · MUSIC DISC PACK</div>
+                <h1 data-i18n="header.title">我的世界音乐唱片替换工具（基岩版）</h1>
             </div>
         </div>
-        
+
+        <section class="workspace">
+            <div class="preview-column">
+
+        <mdui-card variant="outlined" class="panel ffmpeg-panel">
+            <div class="ffmpeg-status">
+                <span id="ffmpegStatusDot" class="status-dot"></span>
+                <span id="ffmpegStatusText" class="status-text" data-i18n="ffmpeg.checking_status">FFmpeg状态检查中...</span>
+                <mdui-button variant="text" class="change-source-btn" id="changeFfmpegSourceBtn" onclick="changeFfmpegSource()"><span data-i18n="ffmpeg.change_source">更换下载源</span></mdui-button>
+            </div>
+        </mdui-card>
+
+        <!-- 介绍部分 -->
+        <mdui-card variant="outlined" class="panel info-section">
+            <mdui-collapse id="infoCollapse">
+                <mdui-collapse-item value="info">
+                    <div slot="header" class="info-toggle" data-icon="info">
+                        <span id="infoTitle" data-i18n="info.toggle">信息</span>
+                        <span class="material-symbols-outlined toggle-icon" aria-hidden="true">expand_more</span>
+                    </div>
+                    <div class="info-content">
+                <p><span data-i18n="info.developer">开发者：</span><a href="https://meowco.cn" target="_blank">Meowco</a></p>
+                <p><span data-i18n="info.community">社区：</span><a href="https://www.mcneko.com" target="_blank">www.mcneko.com</a></p>
+                <p><span data-i18n="info.source_code">源代码：</span><a href="https://github.com/nkqa/cd-record-pack-generator/" target="_blank" rel="nofollow">GitHub</a></p>
+                <h3 data-i18n="info.what_is_this">这个网站的用途是什么？</h3>
+                <p data-i18n="info.what_is_this_desc">这个网站提供生成我的世界基岩版唱片替换功能</p>
+                <h3 data-i18n="info.how_to_use">怎么使用该工具？</h3>
+                <p data-i18n="info.how_to_use_desc">只需要将ogg格式的音频上传即可，需要注意下面的最高支持时间</p>
+                <h3 data-i18n="info.why_cant_upload">为什么我无法上传或下载？</h3>
+                <p data-i18n="info.why_cant_upload_desc1">请使用 <font color="red">Chromium</font> 内核的浏览器进行操作，例如 <font color="red">Google Chrome、Microsoft Edge</font></p>
+                <p data-i18n="info.why_cant_upload_desc2">请确保您上传了正确的格式</p>
+                <h3 data-i18n="info.not_ogg_format">我上传的音频格式不是ogg，有转换格式的工具吗？</h3>
+                <p data-i18n="info.not_ogg_format_desc">有的，点击这里查看</p>
+                <h3 data-i18n="info.thanks">感谢</h3>
+                <p data-i18n="info.thanks_desc">感谢此外链视频给我带来的启发以及文件提供</p>
+                <h3 data-i18n="info.faq">常见问题</h3>
+                <p data-i18n="info.faq_desc">点击这里查看</p>
+            </div>
+                </mdui-collapse-item>
+            </mdui-collapse>
+        </mdui-card>
 
         <!-- 上传资源包区域 -->
-        <div class="upload-resource-pack-section" style="margin-bottom: 30px; background-color: #f9f9f9; border-radius: 8px; padding: 20px;">
-            <h3 id="resourcePackTitle">上传资源包</h3>
-            <p style="color: #666; font-size: 14px; margin-top: 5px;" id="resourcePackNote">仅适用于之前在此工具生成的资源包</p>
-            <div class="custom-file-upload" style="margin-top: 15px;">
+        <mdui-card variant="outlined" class="panel upload-resource-pack-section">
+            <h3 id="resourcePackTitle" data-icon="inventory_2" data-i18n="upload.resource_pack_title">上传资源包</h3>
+            <p class="panel-hint" id="resourcePackNote" data-i18n="upload.resource_pack_note">仅适用于之前在此工具生成的资源包</p>
+            <div class="custom-file-upload">
                 <input type="file" id="resourcePackFile">
-                <div class="custom-btn" id="resourcePackBtnText">选择资源包</div>
+                <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="resourcePackBtnText">选择资源包</mdui-button>
             </div>
-        </div>
-        <script>
-            // 更新上传资源包区域文本
-            document.getElementById('resourcePackTitle').textContent = i18n.t('upload.resource_pack_title', '上传资源包');
-            document.getElementById('resourcePackNote').textContent = i18n.t('upload.resource_pack_note', '仅适用于之前在此工具生成的资源包');
-            document.getElementById('resourcePackBtnText').textContent = i18n.t('upload.select_resource_pack', '选择资源包');
-        </script>
-        
+        </mdui-card>
+
         <!-- 批量上传区域 -->
-        <div class="batch-upload-section" style="margin-bottom: 30px; background-color: #f9f9f9; border-radius: 8px;">
-            <button class="info-toggle" onclick="toggleBatchUpload()" style="width: 100%; text-align: left; padding: 10px 20px; border: none; background: none; font-size: 18px; font-weight: bold; cursor: pointer;">
-                <span class="toggle-icon" id="batchUploadToggleIcon">▼</span> <span id="batchUploadTitle">批量上传</span>
-                <script>
-                    document.addEventListener('DOMContentLoaded', function() {
-                        document.getElementById('batchUploadTitle').textContent = i18n.t('batch_upload.title', '批量上传');
-                    });
-                </script>
-            </button>
-            <div id="batchUploadContent" style="padding: 0 20px 20px 20px; display: none;">
-                <!-- 批量上传物品展示图 -->
-                <div class="batch-image-upload" style="margin-bottom: 20px; margin-top: 20px;">
-                    <h3 id="batchImageTitle">批量上传物品展示图</h3>
-                    <div class="custom-file-upload" style="margin-bottom: 15px;">
+        <mdui-card variant="outlined" class="panel batch-upload-section">
+            <mdui-collapse id="batchCollapse">
+                <mdui-collapse-item value="batch">
+                    <div slot="header" class="info-toggle" data-icon="layers">
+                        <span id="batchUploadTitle" data-i18n="batch_upload.title">批量上传</span>
+                        <span class="material-symbols-outlined toggle-icon" id="batchUploadToggleIcon">expand_more</span>
+                    </div>
+                    <div id="batchUploadContent" class="panel-body">
+                <div class="batch-image-upload">
+                    <h3 id="batchImageTitle" data-icon="image" data-i18n="batch_upload.image_title">批量上传物品展示图</h3>
+                    <div class="custom-file-upload">
                         <input type="file" id="batchImageFile" accept="image/*" multiple>
-                        <div class="custom-btn" id="batchImageBtnText">选择多张图片</div>
+                        <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="batchImageBtnText">选择多张图片</mdui-button>
                     </div>
-                    <div id="batchImageList" style="margin-top: 15px;"></div>
+                    <div id="batchImageList"></div>
                 </div>
-                
-                <!-- 批量上传音频 -->
                 <div class="batch-audio-upload">
-                    <h3 id="batchAudioTitle">批量上传音频</h3>
-                    <div class="custom-file-upload" style="margin-bottom: 15px;">
+                    <h3 id="batchAudioTitle" data-icon="music_note" data-i18n="batch_upload.audio_title">批量上传音频</h3>
+                    <div class="custom-file-upload">
                         <input type="file" id="batchAudioFile" accept="audio/*" multiple>
-                        <div class="custom-btn" id="batchAudioBtnText">选择多个音频</div>
+                        <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="batchAudioBtnText">选择多个音频</mdui-button>
                     </div>
-                    <div id="batchAudioList" style="margin-top: 15px;"></div>
+                    <div id="batchAudioList"></div>
                 </div>
-                
-                <!-- 一键选择按钮 -->
-                <div class="batch-upload-buttons" style="margin: 20px 0; padding: 15px; background-color: #f0f0f0; border-radius: 8px;">
-                    <h4 style="margin-bottom: 10px; font-size: 16px;"><span id="selectAllTitle">一键选择</span></h4>
-                    <script>
-                        document.addEventListener('DOMContentLoaded', function() {
-                            document.getElementById('selectAllTitle').textContent = i18n.t('batch_upload.select_all', '一键选择');
-                        });
-                    </script>
-                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                        <button id="selectAllImagesBtn" class="btn" style="padding: 8px 16px; font-size: 14px;">一键选择所有图片到目标位置</button>
-                        <button id="selectAllAudiosBtn" class="btn" style="padding: 8px 16px; font-size: 14px;">一键选择所有音乐到目标位置</button>
-                        <script>
-                            document.addEventListener('DOMContentLoaded', function() {
-                                document.getElementById('selectAllImagesBtn').textContent = i18n.t('batch_upload.select_all_images', '一键选择所有图片到目标位置');
-                                document.getElementById('selectAllAudiosBtn').textContent = i18n.t('batch_upload.select_all_audios', '一键选择所有音乐到目标位置');
-                            });
-                        </script>
+                <div class="batch-upload-buttons">
+                    <h4 id="selectAllTitle" data-icon="checklist" data-i18n="batch_upload.select_all">一键选择</h4>
+                    <div class="button-row">
+                        <mdui-button variant="outlined" id="selectAllImagesBtn" data-i18n="batch_upload.select_all_images">一键选择所有图片到目标位置</mdui-button>
+                        <mdui-button variant="outlined" id="selectAllAudiosBtn" data-i18n="batch_upload.select_all_audios">一键选择所有音乐到目标位置</mdui-button>
                     </div>
                 </div>
-            </div>
-        </div>
+                </div>
+                </mdui-collapse-item>
+            </mdui-collapse>
+        </mdui-card>
 
         <!-- 单个音乐上传 -->
-        <div style="margin-bottom: 30px;">
-            <h2 id="singleUploadTitle" style="font-size: 18px; font-weight: bold; margin-bottom: 10px;">单个音乐上传</h2>
-        </div>
-        
-        <div class="upload-section" style="margin-bottom: 30px; background-color: #f9f9f9; border-radius: 8px;">
-            <button class="info-toggle" onclick="toggleFileInputs()" style="width: 100%; text-align: left; padding: 10px 20px; border: none; background: none; font-size: 18px; font-weight: bold; cursor: pointer; display: flex; justify-content: space-between; align-items: center;">
-                <span id="discUploadTitle">上传唱片音乐</span>
-                <span class="toggle-icon" id="toggleIcon">▼</span>
-            </button>
-            
-            <div id="fileInputsContainer" style="padding: 0 20px 20px 20px; display: none;">
-                <div style="margin-top: 20px;">
+        <h2 class="section-title" id="singleUploadTitle" data-icon="library_music" data-i18n="upload.single_upload">单个音乐上传</h2>
+        <mdui-card variant="outlined" class="panel upload-section">
+            <mdui-collapse id="singleCollapse">
+                <mdui-collapse-item value="single">
+                    <div slot="header" class="info-toggle" data-icon="album">
+                        <span id="discUploadTitle" data-i18n="upload.disc_upload">上传唱片音乐</span>
+                        <span class="material-symbols-outlined toggle-icon" id="toggleIcon">expand_more</span>
+                    </div>
+                    <div id="fileInputsContainer">
                 <div class="file-input">
-                <label>11.ogg</label>
-                <!-- 图片上传区域 -->
-                <div class="image-upload-section">
-                    <div class="image-preview-container">
-                        <div id="imagePreview_11" class="image-preview"></div>
-                    </div>
-                    <div class="image-upload-button">
-                        <div class="custom-file-upload">
-                            <input type="file" id="imageFile_11" accept="image/*">
-                            <div class="custom-btn" id="imageBtnText_11">选择物品展示图（不上传即为保持原版材质）</div>
+                    <label>11.ogg</label>
+                    <div class="image-upload-section">
+                        <div class="image-preview-container">
+                            <div id="imagePreview_11" class="image-preview"></div>
                         </div>
-                        <button class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_11'), 'image')" style="display: none;">删除</button>
-                    </div>
-                </div>
-                <div class="custom-file-upload">
-                    <input type="file" id="oggFile_11" accept="audio/*">
-                    <div class="custom-btn" id="fileBtnText_11">选择音频（不上传即为保持原版音乐）</div>
-                    <button class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_11'), 'audio')" style="display: none;">删除</button>
-                </div>
-                <div class="audio-preview" id="audioPreview_11" style="margin-top: 10px;"></div>
-                <div class="duration-warning">此名字的乐曲对应时长不能超过 1:10</div>
-                <input type="text" id="desc_11" placeholder="自定义描述（默认自动填入文件名）" style="margin-top: 5px;">
-            </div>
-            
-            <div class="file-input">
-                <label>13.ogg</label>
-                <!-- 图片上传区域 -->
-                <div class="image-upload-section">
-                    <div class="image-preview-container">
-                        <div id="imagePreview_13" class="image-preview"></div>
-                    </div>
-                    <div class="image-upload-button">
-                        <div class="custom-file-upload">
-                            <input type="file" id="imageFile_13" accept="image/*">
-                            <div class="custom-btn" id="imageBtnText_13">选择物品展示图（不上传即为保持原版材质）</div>
+                        <div class="image-upload-button">
+                            <div class="custom-file-upload">
+                                <input type="file" id="imageFile_11" accept="image/*">
+                                <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="imageBtnText_11"><span data-i18n="upload.item_image">选择物品展示图（不上传即为保持原版材质）</span></mdui-button>
+                            </div>
+                            <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_11'), 'image')" style="display: none;">删除</mdui-button>
                         </div>
-                        <button class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_13'), 'image')" style="display: none;">删除</button>
                     </div>
-                </div>
-                <div class="custom-file-upload">
-                    <input type="file" id="oggFile_13" accept="audio/*">
-                    <div class="custom-btn" id="fileBtnText_13">选择音频（不上传即为保持原版音乐）</div>
-                    <button class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_13'), 'audio')" style="display: none;">删除</button>
-                </div>
-                <div class="audio-preview" id="audioPreview_13" style="margin-top: 10px;"></div>
-                <div class="duration-warning">此名字的乐曲对应时长不能超过 2:55</div>
-                <input type="text" id="desc_13" placeholder="自定义描述（默认自动填入文件名）" style="margin-top: 5px;">
-            </div>
-            
-            <div class="file-input">
-                <label>5.ogg</label>
-                <!-- 图片上传区域 -->
-                <div class="image-upload-section">
-                    <div class="image-preview-container">
-                        <div id="imagePreview_5" class="image-preview"></div>
+                    <div class="custom-file-upload audio-file-upload">
+                        <input type="file" id="oggFile_11" accept="audio/*">
+                        <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="fileBtnText_11"><span data-i18n="upload.select_audio">选择音频（不上传即为保持原版音乐）</span></mdui-button>
+                        <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_11'), 'audio')" style="display: none;">删除</mdui-button>
                     </div>
-                    <div class="image-upload-button">
-                        <div class="custom-file-upload">
-                            <input type="file" id="imageFile_5" accept="image/*">
-                            <div class="custom-btn" id="imageBtnText_5">选择物品展示图（不上传即为保持原版材质）</div>
+                    <div class="audio-preview" id="audioPreview_11"></div>
+                    <div class="duration-warning"><span data-i18n="upload.duration_warning">此名字的乐曲对应时长不能超过</span> 1:10</div>
+                    <mdui-text-field variant="outlined" id="desc_11" placeholder="自定义描述（默认自动填入文件名）"></mdui-text-field>
+                </div>
+                <div class="file-input">
+                    <label>13.ogg</label>
+                    <div class="image-upload-section">
+                        <div class="image-preview-container">
+                            <div id="imagePreview_13" class="image-preview"></div>
                         </div>
-                        <button class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_5'), 'image')" style="display: none;">删除</button>
-                    </div>
-                </div>
-                <div class="custom-file-upload">
-                    <input type="file" id="oggFile_5" accept="audio/*">
-                    <div class="custom-btn" id="fileBtnText_5">选择音频（不上传即为保持原版音乐）</div>
-                    <button class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_5'), 'audio')" style="display: none;">删除</button>
-                </div>
-                <div class="audio-preview" id="audioPreview_5" style="margin-top: 10px;"></div>
-                <div class="duration-warning">此名字的乐曲对应时长不能超过 3:00</div>
-                <input type="text" id="desc_5" placeholder="自定义描述（默认自动填入文件名）" style="margin-top: 5px;">
-            </div>
-            
-            <div class="file-input">
-                <label>blocks.ogg</label>
-                <!-- 图片上传区域 -->
-                <div class="image-upload-section">
-                    <div class="image-preview-container">
-                        <div id="imagePreview_blocks" class="image-preview"></div>
-                    </div>
-                    <div class="image-upload-button">
-                        <div class="custom-file-upload">
-                            <input type="file" id="imageFile_blocks" accept="image/*">
-                            <div class="custom-btn" id="imageBtnText_blocks">选择物品展示图（不上传即为保持原版材质）</div>
+                        <div class="image-upload-button">
+                            <div class="custom-file-upload">
+                                <input type="file" id="imageFile_13" accept="image/*">
+                                <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="imageBtnText_13"><span data-i18n="upload.item_image">选择物品展示图（不上传即为保持原版材质）</span></mdui-button>
+                            </div>
+                            <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_13'), 'image')" style="display: none;">删除</mdui-button>
                         </div>
-                        <button class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_blocks'), 'image')" style="display: none;">删除</button>
                     </div>
-                </div>
-                <div class="custom-file-upload">
-                    <input type="file" id="oggFile_blocks" accept="audio/*">
-                    <div class="custom-btn" id="fileBtnText_blocks">选择音频（不上传即为保持原版音乐）</div>
-                    <button class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_blocks'), 'audio')" style="display: none;">删除</button>
-                </div>
-                <div class="audio-preview" id="audioPreview_blocks" style="margin-top: 10px;"></div>
-                <div class="duration-warning">此名字的乐曲对应时长不能超过 5:40</div>
-                <input type="text" id="desc_blocks" placeholder="自定义描述（默认自动填入文件名）" style="margin-top: 5px;">
-            </div>
-            
-            <div class="file-input">
-                <label>cat.ogg</label>
-                <!-- 图片上传区域 -->
-                <div class="image-upload-section">
-                    <div class="image-preview-container">
-                        <div id="imagePreview_cat" class="image-preview"></div>
+                    <div class="custom-file-upload audio-file-upload">
+                        <input type="file" id="oggFile_13" accept="audio/*">
+                        <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="fileBtnText_13"><span data-i18n="upload.select_audio">选择音频（不上传即为保持原版音乐）</span></mdui-button>
+                        <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_13'), 'audio')" style="display: none;">删除</mdui-button>
                     </div>
-                    <div class="image-upload-button">
-                        <div class="custom-file-upload">
-                            <input type="file" id="imageFile_cat" accept="image/*">
-                            <div class="custom-btn" id="imageBtnText_cat">选择物品展示图（不上传即为保持原版材质）</div>
+                    <div class="audio-preview" id="audioPreview_13"></div>
+                    <div class="duration-warning"><span data-i18n="upload.duration_warning">此名字的乐曲对应时长不能超过</span> 2:55</div>
+                    <mdui-text-field variant="outlined" id="desc_13" placeholder="自定义描述（默认自动填入文件名）"></mdui-text-field>
+                </div>
+                <div class="file-input">
+                    <label>5.ogg</label>
+                    <div class="image-upload-section">
+                        <div class="image-preview-container">
+                            <div id="imagePreview_5" class="image-preview"></div>
                         </div>
-                        <button class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_cat'), 'image')" style="display: none;">删除</button>
-                    </div>
-                </div>
-                <div class="custom-file-upload">
-                    <input type="file" id="oggFile_cat" accept="audio/*">
-                    <div class="custom-btn" id="fileBtnText_cat">选择音频（不上传即为保持原版音乐）</div>
-                    <button class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_cat'), 'audio')" style="display: none;">删除</button>
-                </div>
-                <div class="audio-preview" id="audioPreview_cat" style="margin-top: 10px;"></div>
-                <div class="duration-warning">此名字的乐曲对应时长不能超过 3:00</div>
-                <input type="text" id="desc_cat" placeholder="自定义描述（默认自动填入文件名）" style="margin-top: 5px;">
-            </div>
-            
-            <div class="file-input">
-                <label>creator.ogg</label>
-                <!-- 图片上传区域 -->
-                <div class="image-upload-section">
-                    <div class="image-preview-container">
-                        <div id="imagePreview_creator" class="image-preview"></div>
-                    </div>
-                    <div class="image-upload-button">
-                        <div class="custom-file-upload">
-                            <input type="file" id="imageFile_creator" accept="image/*">
-                            <div class="custom-btn" id="imageBtnText_creator">选择物品展示图（不上传即为保持原版材质）</div>
+                        <div class="image-upload-button">
+                            <div class="custom-file-upload">
+                                <input type="file" id="imageFile_5" accept="image/*">
+                                <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="imageBtnText_5"><span data-i18n="upload.item_image">选择物品展示图（不上传即为保持原版材质）</span></mdui-button>
+                            </div>
+                            <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_5'), 'image')" style="display: none;">删除</mdui-button>
                         </div>
-                        <button class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_creator'), 'image')" style="display: none;">删除</button>
                     </div>
-                </div>
-                <div class="custom-file-upload">
-                    <input type="file" id="oggFile_creator" accept="audio/*">
-                    <div class="custom-btn" id="fileBtnText_creator">选择音频（不上传即为保持原版音乐）</div>
-                    <button class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_creator'), 'audio')" style="display: none;">删除</button>
-                </div>
-                <div class="audio-preview" id="audioPreview_creator" style="margin-top: 10px;"></div>
-                <div class="duration-warning">此名字的乐曲对应时长不能超过 2:50</div>
-                <input type="text" id="desc_creator" placeholder="自定义描述（默认自动填入文件名）" style="margin-top: 5px;">
-            </div>
-            
-            <div class="file-input">
-                <label>creator_music_box.ogg</label>
-                <!-- 图片上传区域 -->
-                <div class="image-upload-section">
-                    <div class="image-preview-container">
-                        <div id="imagePreview_creator_music_box" class="image-preview"></div>
+                    <div class="custom-file-upload audio-file-upload">
+                        <input type="file" id="oggFile_5" accept="audio/*">
+                        <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="fileBtnText_5"><span data-i18n="upload.select_audio">选择音频（不上传即为保持原版音乐）</span></mdui-button>
+                        <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_5'), 'audio')" style="display: none;">删除</mdui-button>
                     </div>
-                    <div class="image-upload-button">
-                        <div class="custom-file-upload">
-                            <input type="file" id="imageFile_creator_music_box" accept="image/*">
-                            <div class="custom-btn" id="imageBtnText_creator_music_box">选择物品展示图（不上传即为保持原版材质）</div>
+                    <div class="audio-preview" id="audioPreview_5"></div>
+                    <div class="duration-warning"><span data-i18n="upload.duration_warning">此名字的乐曲对应时长不能超过</span> 3:00</div>
+                    <mdui-text-field variant="outlined" id="desc_5" placeholder="自定义描述（默认自动填入文件名）"></mdui-text-field>
+                </div>
+                <div class="file-input">
+                    <label>blocks.ogg</label>
+                    <div class="image-upload-section">
+                        <div class="image-preview-container">
+                            <div id="imagePreview_blocks" class="image-preview"></div>
                         </div>
-                        <button class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_creator_music_box'), 'image')" style="display: none;">删除</button>
-                    </div>
-                </div>
-                <div class="custom-file-upload">
-                    <input type="file" id="oggFile_creator_music_box" accept="audio/*">
-                    <div class="custom-btn" id="fileBtnText_creator_music_box">选择音频（不上传即为保持原版音乐）</div>
-                    <button class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_creator_music_box'), 'audio')" style="display: none;">删除</button>
-                </div>
-                <div class="audio-preview" id="audioPreview_creator_music_box" style="margin-top: 10px;"></div>
-                <div class="duration-warning">此名字的乐曲对应时长不能超过 1:10</div>
-                <input type="text" id="desc_creator_music_box" placeholder="自定义描述（默认自动填入文件名）" style="margin-top: 5px;">
-            </div>
-            
-            <div class="file-input">
-                <label>mall.ogg</label>
-                <!-- 图片上传区域 -->
-                <div class="image-upload-section">
-                    <div class="image-preview-container">
-                        <div id="imagePreview_mall" class="image-preview"></div>
-                    </div>
-                    <div class="image-upload-button">
-                        <div class="custom-file-upload">
-                            <input type="file" id="imageFile_mall" accept="image/*">
-                            <div class="custom-btn" id="imageBtnText_mall">选择物品展示图（不上传即为保持原版材质）</div>
+                        <div class="image-upload-button">
+                            <div class="custom-file-upload">
+                                <input type="file" id="imageFile_blocks" accept="image/*">
+                                <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="imageBtnText_blocks"><span data-i18n="upload.item_image">选择物品展示图（不上传即为保持原版材质）</span></mdui-button>
+                            </div>
+                            <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_blocks'), 'image')" style="display: none;">删除</mdui-button>
                         </div>
-                        <button class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_mall'), 'image')" style="display: none;">删除</button>
                     </div>
-                </div>
-                <div class="custom-file-upload">
-                    <input type="file" id="oggFile_mall" accept="audio/*">
-                    <div class="custom-btn" id="fileBtnText_mall">选择音频（不上传即为保持原版音乐）</div>
-                    <button class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_mall'), 'audio')" style="display: none;">删除</button>
-                </div>
-                <div class="audio-preview" id="audioPreview_mall" style="margin-top: 10px;"></div>
-                <div class="duration-warning">此名字的乐曲对应时长不能超过 3:15</div>
-                <input type="text" id="desc_mall" placeholder="自定义描述（默认自动填入文件名）" style="margin-top: 5px;">
-            </div>
-            
-            <div class="file-input">
-                <label>mellohi.ogg</label>
-                <!-- 图片上传区域 -->
-                <div class="image-upload-section">
-                    <div class="image-preview-container">
-                        <div id="imagePreview_mellohi" class="image-preview"></div>
+                    <div class="custom-file-upload audio-file-upload">
+                        <input type="file" id="oggFile_blocks" accept="audio/*">
+                        <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="fileBtnText_blocks"><span data-i18n="upload.select_audio">选择音频（不上传即为保持原版音乐）</span></mdui-button>
+                        <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_blocks'), 'audio')" style="display: none;">删除</mdui-button>
                     </div>
-                    <div class="image-upload-button">
-                        <div class="custom-file-upload">
-                            <input type="file" id="imageFile_mellohi" accept="image/*">
-                            <div class="custom-btn" id="imageBtnText_mellohi">选择物品展示图（不上传即为保持原版材质）</div>
+                    <div class="audio-preview" id="audioPreview_blocks"></div>
+                    <div class="duration-warning"><span data-i18n="upload.duration_warning">此名字的乐曲对应时长不能超过</span> 5:40</div>
+                    <mdui-text-field variant="outlined" id="desc_blocks" placeholder="自定义描述（默认自动填入文件名）"></mdui-text-field>
+                </div>
+                <div class="file-input">
+                    <label>cat.ogg</label>
+                    <div class="image-upload-section">
+                        <div class="image-preview-container">
+                            <div id="imagePreview_cat" class="image-preview"></div>
                         </div>
-                        <button class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_mellohi'), 'image')" style="display: none;">删除</button>
-                    </div>
-                </div>
-                <div class="custom-file-upload">
-                    <input type="file" id="oggFile_mellohi" accept="audio/*">
-                    <div class="custom-btn" id="fileBtnText_mellohi">选择音频（不上传即为保持原版音乐）</div>
-                    <button class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_mellohi'), 'audio')" style="display: none;">删除</button>
-                </div>
-                <div class="audio-preview" id="audioPreview_mellohi" style="margin-top: 10px;"></div>
-                <div class="duration-warning">此名字的乐曲对应时长不能超过 1:36</div>
-                <input type="text" id="desc_mellohi" placeholder="自定义描述（默认自动填入文件名）" style="margin-top: 5px;">
-            </div>
-            
-            <div class="file-input">
-                <label>otherside.ogg</label>
-                <!-- 图片上传区域 -->
-                <div class="image-upload-section">
-                    <div class="image-preview-container">
-                        <div id="imagePreview_otherside" class="image-preview"></div>
-                    </div>
-                    <div class="image-upload-button">
-                        <div class="custom-file-upload">
-                            <input type="file" id="imageFile_otherside" accept="image/*">
-                            <div class="custom-btn" id="imageBtnText_otherside">选择物品展示图（不上传即为保持原版材质）</div>
+                        <div class="image-upload-button">
+                            <div class="custom-file-upload">
+                                <input type="file" id="imageFile_cat" accept="image/*">
+                                <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="imageBtnText_cat"><span data-i18n="upload.item_image">选择物品展示图（不上传即为保持原版材质）</span></mdui-button>
+                            </div>
+                            <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_cat'), 'image')" style="display: none;">删除</mdui-button>
                         </div>
-                        <button class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_otherside'), 'image')" style="display: none;">删除</button>
                     </div>
-                </div>
-                <div class="custom-file-upload">
-                    <input type="file" id="oggFile_otherside" accept="audio/*">
-                    <div class="custom-btn" id="fileBtnText_otherside">选择音频（不上传即为保持原版音乐）</div>
-                    <button class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_otherside'), 'audio')" style="display: none;">删除</button>
-                </div>
-                <div class="audio-preview" id="audioPreview_otherside" style="margin-top: 10px;"></div>
-                <div class="duration-warning">此名字的乐曲对应时长不能超过 3:16</div>
-                <input type="text" id="desc_otherside" placeholder="自定义描述（默认自动填入文件名）" style="margin-top: 5px;">
-            </div>
-            
-            <div class="file-input">
-                <label>pigstep_master.ogg</label>
-                <!-- 图片上传区域 -->
-                <div class="image-upload-section">
-                    <div class="image-preview-container">
-                        <div id="imagePreview_pigstep_master" class="image-preview"></div>
+                    <div class="custom-file-upload audio-file-upload">
+                        <input type="file" id="oggFile_cat" accept="audio/*">
+                        <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="fileBtnText_cat"><span data-i18n="upload.select_audio">选择音频（不上传即为保持原版音乐）</span></mdui-button>
+                        <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_cat'), 'audio')" style="display: none;">删除</mdui-button>
                     </div>
-                    <div class="image-upload-button">
-                        <div class="custom-file-upload">
-                            <input type="file" id="imageFile_pigstep_master" accept="image/*">
-                            <div class="custom-btn" id="imageBtnText_pigstep_master">选择物品展示图（不上传即为保持原版材质）</div>
+                    <div class="audio-preview" id="audioPreview_cat"></div>
+                    <div class="duration-warning"><span data-i18n="upload.duration_warning">此名字的乐曲对应时长不能超过</span> 3:00</div>
+                    <mdui-text-field variant="outlined" id="desc_cat" placeholder="自定义描述（默认自动填入文件名）"></mdui-text-field>
+                </div>
+                <div class="file-input">
+                    <label>creator.ogg</label>
+                    <div class="image-upload-section">
+                        <div class="image-preview-container">
+                            <div id="imagePreview_creator" class="image-preview"></div>
                         </div>
-                        <button class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_pigstep_master'), 'image')" style="display: none;">删除</button>
-                    </div>
-                </div>
-                <div class="custom-file-upload">
-                    <input type="file" id="oggFile_pigstep_master" accept="audio/*">
-                    <div class="custom-btn" id="fileBtnText_pigstep_master">选择音频（不上传即为保持原版音乐）</div>
-                    <button class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_pigstep_master'), 'audio')" style="display: none;">删除</button>
-                </div>
-                <div class="audio-preview" id="audioPreview_pigstep_master" style="margin-top: 10px;"></div>
-                <div class="duration-warning">此名字的乐曲对应时长不能超过 2:28</div>
-                <input type="text" id="desc_pigstep_master" placeholder="自定义描述（默认自动填入文件名）" style="margin-top: 5px;">
-            </div>
-            
-            <div class="file-input">
-                <label>precipice.ogg</label>
-                <!-- 图片上传区域 -->
-                <div class="image-upload-section">
-                    <div class="image-preview-container">
-                        <div id="imagePreview_precipice" class="image-preview"></div>
-                    </div>
-                    <div class="image-upload-button">
-                        <div class="custom-file-upload">
-                            <input type="file" id="imageFile_precipice" accept="image/*">
-                            <div class="custom-btn" id="imageBtnText_precipice">选择物品展示图（不上传即为保持原版材质）</div>
+                        <div class="image-upload-button">
+                            <div class="custom-file-upload">
+                                <input type="file" id="imageFile_creator" accept="image/*">
+                                <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="imageBtnText_creator"><span data-i18n="upload.item_image">选择物品展示图（不上传即为保持原版材质）</span></mdui-button>
+                            </div>
+                            <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_creator'), 'image')" style="display: none;">删除</mdui-button>
                         </div>
-                        <button class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_precipice'), 'image')" style="display: none;">删除</button>
                     </div>
-                </div>
-                <div class="custom-file-upload">
-                    <input type="file" id="oggFile_precipice" accept="audio/*">
-                    <div class="custom-btn" id="fileBtnText_precipice">选择音频（不上传即为保持原版音乐）</div>
-                    <button class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_precipice'), 'audio')" style="display: none;">删除</button>
-                </div>
-                <div class="audio-preview" id="audioPreview_precipice" style="margin-top: 10px;"></div>
-                <div class="duration-warning">此名字的乐曲对应时长不能超过 4:59</div>
-                <input type="text" id="desc_precipice" placeholder="自定义描述（默认自动填入文件名）" style="margin-top: 5px;">
-            </div>
-            
-            <div class="file-input">
-                <label>relic.ogg</label>
-                <!-- 图片上传区域 -->
-                <div class="image-upload-section">
-                    <div class="image-preview-container">
-                        <div id="imagePreview_relic" class="image-preview"></div>
+                    <div class="custom-file-upload audio-file-upload">
+                        <input type="file" id="oggFile_creator" accept="audio/*">
+                        <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="fileBtnText_creator"><span data-i18n="upload.select_audio">选择音频（不上传即为保持原版音乐）</span></mdui-button>
+                        <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_creator'), 'audio')" style="display: none;">删除</mdui-button>
                     </div>
-                    <div class="image-upload-button">
-                        <div class="custom-file-upload">
-                            <input type="file" id="imageFile_relic" accept="image/*">
-                            <div class="custom-btn" id="imageBtnText_relic">选择物品展示图（不上传即为保持原版材质）</div>
+                    <div class="audio-preview" id="audioPreview_creator"></div>
+                    <div class="duration-warning"><span data-i18n="upload.duration_warning">此名字的乐曲对应时长不能超过</span> 2:50</div>
+                    <mdui-text-field variant="outlined" id="desc_creator" placeholder="自定义描述（默认自动填入文件名）"></mdui-text-field>
+                </div>
+                <div class="file-input">
+                    <label>creator_music_box.ogg</label>
+                    <div class="image-upload-section">
+                        <div class="image-preview-container">
+                            <div id="imagePreview_creator_music_box" class="image-preview"></div>
                         </div>
-                        <button class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_relic'), 'image')" style="display: none;">删除</button>
-                    </div>
-                </div>
-                <div class="custom-file-upload">
-                    <input type="file" id="oggFile_relic" accept="audio/*">
-                    <div class="custom-btn" id="fileBtnText_relic">选择音频（不上传即为保持原版音乐）</div>
-                    <button class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_relic'), 'audio')" style="display: none;">删除</button>
-                </div>
-                <div class="audio-preview" id="audioPreview_relic" style="margin-top: 10px;"></div>
-                <div class="duration-warning">此名字的乐曲对应时长不能超过 3:39</div>
-                <input type="text" id="desc_relic" placeholder="自定义描述（默认自动填入文件名）" style="margin-top: 5px;">
-            </div>
-            
-            <div class="file-input">
-                <label>stal.ogg</label>
-                <!-- 图片上传区域 -->
-                <div class="image-upload-section">
-                    <div class="image-preview-container">
-                        <div id="imagePreview_stal" class="image-preview"></div>
-                    </div>
-                    <div class="image-upload-button">
-                        <div class="custom-file-upload">
-                            <input type="file" id="imageFile_stal" accept="image/*">
-                            <div class="custom-btn" id="imageBtnText_stal">选择物品展示图（不上传即为保持原版材质）</div>
+                        <div class="image-upload-button">
+                            <div class="custom-file-upload">
+                                <input type="file" id="imageFile_creator_music_box" accept="image/*">
+                                <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="imageBtnText_creator_music_box"><span data-i18n="upload.item_image">选择物品展示图（不上传即为保持原版材质）</span></mdui-button>
+                            </div>
+                            <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_creator_music_box'), 'image')" style="display: none;">删除</mdui-button>
                         </div>
-                        <button class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_stal'), 'image')" style="display: none;">删除</button>
                     </div>
-                </div>
-                <div class="custom-file-upload">
-                    <input type="file" id="oggFile_stal" accept="audio/*">
-                    <div class="custom-btn" id="fileBtnText_stal">选择音频（不上传即为保持原版音乐）</div>
-                    <button class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_stal'), 'audio')" style="display: none;">删除</button>
-                </div>
-                <div class="audio-preview" id="audioPreview_stal" style="margin-top: 10px;"></div>
-                <div class="duration-warning">此名字的乐曲对应时长不能超过 2:31</div>
-                <input type="text" id="desc_stal" placeholder="自定义描述（默认自动填入文件名）" style="margin-top: 5px;">
-            </div>
-            
-            <div class="file-input">
-                <label>strad.ogg</label>
-                <!-- 图片上传区域 -->
-                <div class="image-upload-section">
-                    <div class="image-preview-container">
-                        <div id="imagePreview_strad" class="image-preview"></div>
+                    <div class="custom-file-upload audio-file-upload">
+                        <input type="file" id="oggFile_creator_music_box" accept="audio/*">
+                        <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="fileBtnText_creator_music_box"><span data-i18n="upload.select_audio">选择音频（不上传即为保持原版音乐）</span></mdui-button>
+                        <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_creator_music_box'), 'audio')" style="display: none;">删除</mdui-button>
                     </div>
-                    <div class="image-upload-button">
-                        <div class="custom-file-upload">
-                            <input type="file" id="imageFile_strad" accept="image/*">
-                            <div class="custom-btn" id="imageBtnText_strad">选择物品展示图（不上传即为保持原版材质）</div>
+                    <div class="audio-preview" id="audioPreview_creator_music_box"></div>
+                    <div class="duration-warning"><span data-i18n="upload.duration_warning">此名字的乐曲对应时长不能超过</span> 1:10</div>
+                    <mdui-text-field variant="outlined" id="desc_creator_music_box" placeholder="自定义描述（默认自动填入文件名）"></mdui-text-field>
+                </div>
+                <div class="file-input">
+                    <label>mall.ogg</label>
+                    <div class="image-upload-section">
+                        <div class="image-preview-container">
+                            <div id="imagePreview_mall" class="image-preview"></div>
                         </div>
-                        <button class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_strad'), 'image')" style="display: none;">删除</button>
-                    </div>
-                </div>
-                <div class="custom-file-upload">
-                    <input type="file" id="oggFile_strad" accept="audio/*">
-                    <div class="custom-btn" id="fileBtnText_strad">选择音频（不上传即为保持原版音乐）</div>
-                    <button class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_strad'), 'audio')" style="display: none;">删除</button>
-                </div>
-                <div class="audio-preview" id="audioPreview_strad" style="margin-top: 10px;"></div>
-                <div class="duration-warning">此名字的乐曲对应时长不能超过 3:08</div>
-                <input type="text" id="desc_strad" placeholder="自定义描述（默认自动填入文件名）" style="margin-top: 5px;">
-            </div>
-            
-            <div class="file-input">
-                <label>wait.ogg</label>
-                <!-- 图片上传区域 -->
-                <div class="image-upload-section">
-                    <div class="image-preview-container">
-                        <div id="imagePreview_wait" class="image-preview"></div>
-                    </div>
-                    <div class="image-upload-button">
-                        <div class="custom-file-upload">
-                            <input type="file" id="imageFile_wait" accept="image/*">
-                            <div class="custom-btn" id="imageBtnText_wait">选择物品展示图（不上传即为保持原版材质）</div>
+                        <div class="image-upload-button">
+                            <div class="custom-file-upload">
+                                <input type="file" id="imageFile_mall" accept="image/*">
+                                <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="imageBtnText_mall"><span data-i18n="upload.item_image">选择物品展示图（不上传即为保持原版材质）</span></mdui-button>
+                            </div>
+                            <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_mall'), 'image')" style="display: none;">删除</mdui-button>
                         </div>
-                        <button class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_wait'), 'image')" style="display: none;">删除</button>
                     </div>
-                </div>
-                <div class="custom-file-upload">
-                    <input type="file" id="oggFile_wait" accept="audio/*">
-                    <div class="custom-btn" id="fileBtnText_wait">选择音频（不上传即为保持原版音乐）</div>
-                    <button class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_wait'), 'audio')" style="display: none;">删除</button>
-                </div>
-                <div class="audio-preview" id="audioPreview_wait" style="margin-top: 10px;"></div>
-                <div class="duration-warning">此名字的乐曲对应时长不能超过 3:58</div>
-                <input type="text" id="desc_wait" placeholder="自定义描述（默认自动填入文件名）" style="margin-top: 5px;">
-            </div>
-            
-            <div class="file-input">
-                <label>ward.ogg</label>
-                <!-- 图片上传区域 -->
-                <div class="image-upload-section">
-                    <div class="image-preview-container">
-                        <div id="imagePreview_ward" class="image-preview"></div>
+                    <div class="custom-file-upload audio-file-upload">
+                        <input type="file" id="oggFile_mall" accept="audio/*">
+                        <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="fileBtnText_mall"><span data-i18n="upload.select_audio">选择音频（不上传即为保持原版音乐）</span></mdui-button>
+                        <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_mall'), 'audio')" style="display: none;">删除</mdui-button>
                     </div>
-                    <div class="image-upload-button">
-                        <div class="custom-file-upload">
-                            <input type="file" id="imageFile_ward" accept="image/*">
-                            <div class="custom-btn" id="imageBtnText_ward">选择物品展示图（不上传即为保持原版材质）</div>
+                    <div class="audio-preview" id="audioPreview_mall"></div>
+                    <div class="duration-warning"><span data-i18n="upload.duration_warning">此名字的乐曲对应时长不能超过</span> 3:15</div>
+                    <mdui-text-field variant="outlined" id="desc_mall" placeholder="自定义描述（默认自动填入文件名）"></mdui-text-field>
+                </div>
+                <div class="file-input">
+                    <label>mellohi.ogg</label>
+                    <div class="image-upload-section">
+                        <div class="image-preview-container">
+                            <div id="imagePreview_mellohi" class="image-preview"></div>
                         </div>
-                        <button class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_ward'), 'image')" style="display: none;">删除</button>
-                    </div>
-                </div>
-                <div class="custom-file-upload">
-                    <input type="file" id="oggFile_ward" accept="audio/*">
-                    <div class="custom-btn" id="fileBtnText_ward">选择音频（不上传即为保持原版音乐）</div>
-                    <button class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_ward'), 'audio')" style="display: none;">删除</button>
-                </div>
-                <div class="audio-preview" id="audioPreview_ward" style="margin-top: 10px;"></div>
-                <div class="duration-warning">此名字的乐曲对应时长不能超过 4:11</div>
-                <input type="text" id="desc_ward" placeholder="自定义描述（默认自动填入文件名）" style="margin-top: 5px;">
-            </div>
-            
-            <div class="file-input">
-                <label>chirp.ogg</label>
-                <!-- 图片上传区域 -->
-                <div class="image-upload-section">
-                    <div class="image-preview-container">
-                        <div id="imagePreview_chirp" class="image-preview"></div>
-                    </div>
-                    <div class="image-upload-button">
-                        <div class="custom-file-upload">
-                            <input type="file" id="imageFile_chirp" accept="image/*">
-                            <div class="custom-btn" id="imageBtnText_chirp">选择物品展示图（不上传即为保持原版材质）</div>
+                        <div class="image-upload-button">
+                            <div class="custom-file-upload">
+                                <input type="file" id="imageFile_mellohi" accept="image/*">
+                                <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="imageBtnText_mellohi"><span data-i18n="upload.item_image">选择物品展示图（不上传即为保持原版材质）</span></mdui-button>
+                            </div>
+                            <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_mellohi'), 'image')" style="display: none;">删除</mdui-button>
                         </div>
-                        <button class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_chirp'), 'image')" style="display: none;">删除</button>
                     </div>
-                </div>
-                <div class="custom-file-upload">
-                    <input type="file" id="oggFile_chirp" accept="audio/*">
-                    <div class="custom-btn" id="fileBtnText_chirp">选择音频（不上传即为保持原版音乐）</div>
-                    <button class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_chirp'), 'audio')" style="display: none;">删除</button>
-                </div>
-                <div class="audio-preview" id="audioPreview_chirp" style="margin-top: 10px;"></div>
-                <div class="duration-warning">此名字的乐曲对应时长不能超过 3:05</div>
-                <input type="text" id="desc_chirp" placeholder="自定义描述（默认自动填入文件名）" style="margin-top: 5px;">
-            </div>
-            
-            <div class="file-input">
-                <label>far.ogg</label>
-                <!-- 图片上传区域 -->
-                <div class="image-upload-section">
-                    <div class="image-preview-container">
-                        <div id="imagePreview_far" class="image-preview"></div>
+                    <div class="custom-file-upload audio-file-upload">
+                        <input type="file" id="oggFile_mellohi" accept="audio/*">
+                        <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="fileBtnText_mellohi"><span data-i18n="upload.select_audio">选择音频（不上传即为保持原版音乐）</span></mdui-button>
+                        <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_mellohi'), 'audio')" style="display: none;">删除</mdui-button>
                     </div>
-                    <div class="image-upload-button">
-                        <div class="custom-file-upload">
-                            <input type="file" id="imageFile_far" accept="image/*">
-                            <div class="custom-btn" id="imageBtnText_far">选择物品展示图（不上传即为保持原版材质）</div>
+                    <div class="audio-preview" id="audioPreview_mellohi"></div>
+                    <div class="duration-warning"><span data-i18n="upload.duration_warning">此名字的乐曲对应时长不能超过</span> 1:36</div>
+                    <mdui-text-field variant="outlined" id="desc_mellohi" placeholder="自定义描述（默认自动填入文件名）"></mdui-text-field>
+                </div>
+                <div class="file-input">
+                    <label>otherside.ogg</label>
+                    <div class="image-upload-section">
+                        <div class="image-preview-container">
+                            <div id="imagePreview_otherside" class="image-preview"></div>
                         </div>
-                        <button class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_far'), 'image')" style="display: none;">删除</button>
-                    </div>
-                </div>
-                <div class="custom-file-upload">
-                    <input type="file" id="oggFile_far" accept="audio/*">
-                    <div class="custom-btn" id="fileBtnText_far">选择音频（不上传即为保持原版音乐）</div>
-                    <button class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_far'), 'audio')" style="display: none;">删除</button>
-                </div>
-                <div class="audio-preview" id="audioPreview_far" style="margin-top: 10px;"></div>
-                <div class="duration-warning">此名字的乐曲对应时长不能超过 2:50</div>
-                <input type="text" id="desc_far" placeholder="自定义描述（默认自动填入文件名）" style="margin-top: 5px;">
-            </div>
-            
-            <div class="file-input">
-                <label>tears.ogg</label>
-                <!-- 图片上传区域 -->
-                <div class="image-upload-section">
-                    <div class="image-preview-container">
-                        <div id="imagePreview_tears" class="image-preview"></div>
-                    </div>
-                    <div class="image-upload-button">
-                        <div class="custom-file-upload">
-                            <input type="file" id="imageFile_tears" accept="image/*">
-                            <div class="custom-btn" id="imageBtnText_tears">选择物品展示图（不上传即为保持原版材质）</div>
+                        <div class="image-upload-button">
+                            <div class="custom-file-upload">
+                                <input type="file" id="imageFile_otherside" accept="image/*">
+                                <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="imageBtnText_otherside"><span data-i18n="upload.item_image">选择物品展示图（不上传即为保持原版材质）</span></mdui-button>
+                            </div>
+                            <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_otherside'), 'image')" style="display: none;">删除</mdui-button>
                         </div>
-                        <button class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_tears'), 'image')" style="display: none;">删除</button>
                     </div>
-                </div>
-                <div class="custom-file-upload">
-                    <input type="file" id="oggFile_tears" accept="audio/*">
-                    <div class="custom-btn" id="fileBtnText_tears">选择音频（不上传即为保持原版音乐）</div>
-                    <button class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_tears'), 'audio')" style="display: none;">删除</button>
-                </div>
-                <div class="audio-preview" id="audioPreview_tears" style="margin-top: 10px;"></div>
-                <div class="duration-warning">此名字的乐曲对应时长不能超过 2:55</div>
-                <input type="text" id="desc_tears" placeholder="自定义描述（默认自动填入文件名）" style="margin-top: 5px;">
-            </div>
-            
-            <div class="file-input">
-                <label>lava_chicken.ogg</label>
-                <!-- 图片上传区域 -->
-                <div class="image-upload-section">
-                    <div class="image-preview-container">
-                        <div id="imagePreview_lava_chicken" class="image-preview"></div>
+                    <div class="custom-file-upload audio-file-upload">
+                        <input type="file" id="oggFile_otherside" accept="audio/*">
+                        <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="fileBtnText_otherside"><span data-i18n="upload.select_audio">选择音频（不上传即为保持原版音乐）</span></mdui-button>
+                        <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_otherside'), 'audio')" style="display: none;">删除</mdui-button>
                     </div>
-                    <div class="image-upload-button">
-                        <div class="custom-file-upload">
-                            <input type="file" id="imageFile_lava_chicken" accept="image/*">
-                            <div class="custom-btn" id="imageBtnText_lava_chicken">选择物品展示图（不上传即为保持原版材质）</div>
+                    <div class="audio-preview" id="audioPreview_otherside"></div>
+                    <div class="duration-warning"><span data-i18n="upload.duration_warning">此名字的乐曲对应时长不能超过</span> 3:16</div>
+                    <mdui-text-field variant="outlined" id="desc_otherside" placeholder="自定义描述（默认自动填入文件名）"></mdui-text-field>
+                </div>
+                <div class="file-input">
+                    <label>pigstep_master.ogg</label>
+                    <div class="image-upload-section">
+                        <div class="image-preview-container">
+                            <div id="imagePreview_pigstep_master" class="image-preview"></div>
                         </div>
-                        <button class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_lava_chicken'), 'image')" style="display: none;">删除</button>
+                        <div class="image-upload-button">
+                            <div class="custom-file-upload">
+                                <input type="file" id="imageFile_pigstep_master" accept="image/*">
+                                <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="imageBtnText_pigstep_master"><span data-i18n="upload.item_image">选择物品展示图（不上传即为保持原版材质）</span></mdui-button>
+                            </div>
+                            <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_pigstep_master'), 'image')" style="display: none;">删除</mdui-button>
+                        </div>
                     </div>
+                    <div class="custom-file-upload audio-file-upload">
+                        <input type="file" id="oggFile_pigstep_master" accept="audio/*">
+                        <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="fileBtnText_pigstep_master"><span data-i18n="upload.select_audio">选择音频（不上传即为保持原版音乐）</span></mdui-button>
+                        <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_pigstep_master'), 'audio')" style="display: none;">删除</mdui-button>
+                    </div>
+                    <div class="audio-preview" id="audioPreview_pigstep_master"></div>
+                    <div class="duration-warning"><span data-i18n="upload.duration_warning">此名字的乐曲对应时长不能超过</span> 2:28</div>
+                    <mdui-text-field variant="outlined" id="desc_pigstep_master" placeholder="自定义描述（默认自动填入文件名）"></mdui-text-field>
                 </div>
-                <div class="custom-file-upload">
-                    <input type="file" id="oggFile_lava_chicken" accept="audio/*">
-                    <div class="custom-btn" id="fileBtnText_lava_chicken">选择音频（不上传即为保持原版音乐）</div>
-                    <button class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_lava_chicken'), 'audio')" style="display: none;">删除</button>
+                <div class="file-input">
+                    <label>precipice.ogg</label>
+                    <div class="image-upload-section">
+                        <div class="image-preview-container">
+                            <div id="imagePreview_precipice" class="image-preview"></div>
+                        </div>
+                        <div class="image-upload-button">
+                            <div class="custom-file-upload">
+                                <input type="file" id="imageFile_precipice" accept="image/*">
+                                <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="imageBtnText_precipice"><span data-i18n="upload.item_image">选择物品展示图（不上传即为保持原版材质）</span></mdui-button>
+                            </div>
+                            <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_precipice'), 'image')" style="display: none;">删除</mdui-button>
+                        </div>
+                    </div>
+                    <div class="custom-file-upload audio-file-upload">
+                        <input type="file" id="oggFile_precipice" accept="audio/*">
+                        <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="fileBtnText_precipice"><span data-i18n="upload.select_audio">选择音频（不上传即为保持原版音乐）</span></mdui-button>
+                        <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_precipice'), 'audio')" style="display: none;">删除</mdui-button>
+                    </div>
+                    <div class="audio-preview" id="audioPreview_precipice"></div>
+                    <div class="duration-warning"><span data-i18n="upload.duration_warning">此名字的乐曲对应时长不能超过</span> 4:59</div>
+                    <mdui-text-field variant="outlined" id="desc_precipice" placeholder="自定义描述（默认自动填入文件名）"></mdui-text-field>
                 </div>
-                <div class="audio-preview" id="audioPreview_lava_chicken" style="margin-top: 10px;"></div>
-                <div class="duration-warning">此名字的乐曲对应时长不能超过 2:15</div>
-                <input type="text" id="desc_lava_chicken" placeholder="自定义描述（默认自动填入文件名）" style="margin-top: 5px;">
+                <div class="file-input">
+                    <label>relic.ogg</label>
+                    <div class="image-upload-section">
+                        <div class="image-preview-container">
+                            <div id="imagePreview_relic" class="image-preview"></div>
+                        </div>
+                        <div class="image-upload-button">
+                            <div class="custom-file-upload">
+                                <input type="file" id="imageFile_relic" accept="image/*">
+                                <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="imageBtnText_relic"><span data-i18n="upload.item_image">选择物品展示图（不上传即为保持原版材质）</span></mdui-button>
+                            </div>
+                            <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_relic'), 'image')" style="display: none;">删除</mdui-button>
+                        </div>
+                    </div>
+                    <div class="custom-file-upload audio-file-upload">
+                        <input type="file" id="oggFile_relic" accept="audio/*">
+                        <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="fileBtnText_relic"><span data-i18n="upload.select_audio">选择音频（不上传即为保持原版音乐）</span></mdui-button>
+                        <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_relic'), 'audio')" style="display: none;">删除</mdui-button>
+                    </div>
+                    <div class="audio-preview" id="audioPreview_relic"></div>
+                    <div class="duration-warning"><span data-i18n="upload.duration_warning">此名字的乐曲对应时长不能超过</span> 3:39</div>
+                    <mdui-text-field variant="outlined" id="desc_relic" placeholder="自定义描述（默认自动填入文件名）"></mdui-text-field>
+                </div>
+                <div class="file-input">
+                    <label>stal.ogg</label>
+                    <div class="image-upload-section">
+                        <div class="image-preview-container">
+                            <div id="imagePreview_stal" class="image-preview"></div>
+                        </div>
+                        <div class="image-upload-button">
+                            <div class="custom-file-upload">
+                                <input type="file" id="imageFile_stal" accept="image/*">
+                                <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="imageBtnText_stal"><span data-i18n="upload.item_image">选择物品展示图（不上传即为保持原版材质）</span></mdui-button>
+                            </div>
+                            <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_stal'), 'image')" style="display: none;">删除</mdui-button>
+                        </div>
+                    </div>
+                    <div class="custom-file-upload audio-file-upload">
+                        <input type="file" id="oggFile_stal" accept="audio/*">
+                        <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="fileBtnText_stal"><span data-i18n="upload.select_audio">选择音频（不上传即为保持原版音乐）</span></mdui-button>
+                        <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_stal'), 'audio')" style="display: none;">删除</mdui-button>
+                    </div>
+                    <div class="audio-preview" id="audioPreview_stal"></div>
+                    <div class="duration-warning"><span data-i18n="upload.duration_warning">此名字的乐曲对应时长不能超过</span> 2:31</div>
+                    <mdui-text-field variant="outlined" id="desc_stal" placeholder="自定义描述（默认自动填入文件名）"></mdui-text-field>
+                </div>
+                <div class="file-input">
+                    <label>strad.ogg</label>
+                    <div class="image-upload-section">
+                        <div class="image-preview-container">
+                            <div id="imagePreview_strad" class="image-preview"></div>
+                        </div>
+                        <div class="image-upload-button">
+                            <div class="custom-file-upload">
+                                <input type="file" id="imageFile_strad" accept="image/*">
+                                <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="imageBtnText_strad"><span data-i18n="upload.item_image">选择物品展示图（不上传即为保持原版材质）</span></mdui-button>
+                            </div>
+                            <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_strad'), 'image')" style="display: none;">删除</mdui-button>
+                        </div>
+                    </div>
+                    <div class="custom-file-upload audio-file-upload">
+                        <input type="file" id="oggFile_strad" accept="audio/*">
+                        <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="fileBtnText_strad"><span data-i18n="upload.select_audio">选择音频（不上传即为保持原版音乐）</span></mdui-button>
+                        <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_strad'), 'audio')" style="display: none;">删除</mdui-button>
+                    </div>
+                    <div class="audio-preview" id="audioPreview_strad"></div>
+                    <div class="duration-warning"><span data-i18n="upload.duration_warning">此名字的乐曲对应时长不能超过</span> 3:08</div>
+                    <mdui-text-field variant="outlined" id="desc_strad" placeholder="自定义描述（默认自动填入文件名）"></mdui-text-field>
+                </div>
+                <div class="file-input">
+                    <label>wait.ogg</label>
+                    <div class="image-upload-section">
+                        <div class="image-preview-container">
+                            <div id="imagePreview_wait" class="image-preview"></div>
+                        </div>
+                        <div class="image-upload-button">
+                            <div class="custom-file-upload">
+                                <input type="file" id="imageFile_wait" accept="image/*">
+                                <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="imageBtnText_wait"><span data-i18n="upload.item_image">选择物品展示图（不上传即为保持原版材质）</span></mdui-button>
+                            </div>
+                            <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_wait'), 'image')" style="display: none;">删除</mdui-button>
+                        </div>
+                    </div>
+                    <div class="custom-file-upload audio-file-upload">
+                        <input type="file" id="oggFile_wait" accept="audio/*">
+                        <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="fileBtnText_wait"><span data-i18n="upload.select_audio">选择音频（不上传即为保持原版音乐）</span></mdui-button>
+                        <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_wait'), 'audio')" style="display: none;">删除</mdui-button>
+                    </div>
+                    <div class="audio-preview" id="audioPreview_wait"></div>
+                    <div class="duration-warning"><span data-i18n="upload.duration_warning">此名字的乐曲对应时长不能超过</span> 3:58</div>
+                    <mdui-text-field variant="outlined" id="desc_wait" placeholder="自定义描述（默认自动填入文件名）"></mdui-text-field>
+                </div>
+                <div class="file-input">
+                    <label>ward.ogg</label>
+                    <div class="image-upload-section">
+                        <div class="image-preview-container">
+                            <div id="imagePreview_ward" class="image-preview"></div>
+                        </div>
+                        <div class="image-upload-button">
+                            <div class="custom-file-upload">
+                                <input type="file" id="imageFile_ward" accept="image/*">
+                                <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="imageBtnText_ward"><span data-i18n="upload.item_image">选择物品展示图（不上传即为保持原版材质）</span></mdui-button>
+                            </div>
+                            <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_ward'), 'image')" style="display: none;">删除</mdui-button>
+                        </div>
+                    </div>
+                    <div class="custom-file-upload audio-file-upload">
+                        <input type="file" id="oggFile_ward" accept="audio/*">
+                        <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="fileBtnText_ward"><span data-i18n="upload.select_audio">选择音频（不上传即为保持原版音乐）</span></mdui-button>
+                        <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_ward'), 'audio')" style="display: none;">删除</mdui-button>
+                    </div>
+                    <div class="audio-preview" id="audioPreview_ward"></div>
+                    <div class="duration-warning"><span data-i18n="upload.duration_warning">此名字的乐曲对应时长不能超过</span> 4:11</div>
+                    <mdui-text-field variant="outlined" id="desc_ward" placeholder="自定义描述（默认自动填入文件名）"></mdui-text-field>
+                </div>
+                <div class="file-input">
+                    <label>chirp.ogg</label>
+                    <div class="image-upload-section">
+                        <div class="image-preview-container">
+                            <div id="imagePreview_chirp" class="image-preview"></div>
+                        </div>
+                        <div class="image-upload-button">
+                            <div class="custom-file-upload">
+                                <input type="file" id="imageFile_chirp" accept="image/*">
+                                <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="imageBtnText_chirp"><span data-i18n="upload.item_image">选择物品展示图（不上传即为保持原版材质）</span></mdui-button>
+                            </div>
+                            <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_chirp'), 'image')" style="display: none;">删除</mdui-button>
+                        </div>
+                    </div>
+                    <div class="custom-file-upload audio-file-upload">
+                        <input type="file" id="oggFile_chirp" accept="audio/*">
+                        <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="fileBtnText_chirp"><span data-i18n="upload.select_audio">选择音频（不上传即为保持原版音乐）</span></mdui-button>
+                        <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_chirp'), 'audio')" style="display: none;">删除</mdui-button>
+                    </div>
+                    <div class="audio-preview" id="audioPreview_chirp"></div>
+                    <div class="duration-warning"><span data-i18n="upload.duration_warning">此名字的乐曲对应时长不能超过</span> 3:05</div>
+                    <mdui-text-field variant="outlined" id="desc_chirp" placeholder="自定义描述（默认自动填入文件名）"></mdui-text-field>
+                </div>
+                <div class="file-input">
+                    <label>far.ogg</label>
+                    <div class="image-upload-section">
+                        <div class="image-preview-container">
+                            <div id="imagePreview_far" class="image-preview"></div>
+                        </div>
+                        <div class="image-upload-button">
+                            <div class="custom-file-upload">
+                                <input type="file" id="imageFile_far" accept="image/*">
+                                <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="imageBtnText_far"><span data-i18n="upload.item_image">选择物品展示图（不上传即为保持原版材质）</span></mdui-button>
+                            </div>
+                            <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_far'), 'image')" style="display: none;">删除</mdui-button>
+                        </div>
+                    </div>
+                    <div class="custom-file-upload audio-file-upload">
+                        <input type="file" id="oggFile_far" accept="audio/*">
+                        <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="fileBtnText_far"><span data-i18n="upload.select_audio">选择音频（不上传即为保持原版音乐）</span></mdui-button>
+                        <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_far'), 'audio')" style="display: none;">删除</mdui-button>
+                    </div>
+                    <div class="audio-preview" id="audioPreview_far"></div>
+                    <div class="duration-warning"><span data-i18n="upload.duration_warning">此名字的乐曲对应时长不能超过</span> 2:50</div>
+                    <mdui-text-field variant="outlined" id="desc_far" placeholder="自定义描述（默认自动填入文件名）"></mdui-text-field>
+                </div>
+                <div class="file-input">
+                    <label>tears.ogg</label>
+                    <div class="image-upload-section">
+                        <div class="image-preview-container">
+                            <div id="imagePreview_tears" class="image-preview"></div>
+                        </div>
+                        <div class="image-upload-button">
+                            <div class="custom-file-upload">
+                                <input type="file" id="imageFile_tears" accept="image/*">
+                                <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="imageBtnText_tears"><span data-i18n="upload.item_image">选择物品展示图（不上传即为保持原版材质）</span></mdui-button>
+                            </div>
+                            <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_tears'), 'image')" style="display: none;">删除</mdui-button>
+                        </div>
+                    </div>
+                    <div class="custom-file-upload audio-file-upload">
+                        <input type="file" id="oggFile_tears" accept="audio/*">
+                        <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="fileBtnText_tears"><span data-i18n="upload.select_audio">选择音频（不上传即为保持原版音乐）</span></mdui-button>
+                        <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_tears'), 'audio')" style="display: none;">删除</mdui-button>
+                    </div>
+                    <div class="audio-preview" id="audioPreview_tears"></div>
+                    <div class="duration-warning"><span data-i18n="upload.duration_warning">此名字的乐曲对应时长不能超过</span> 2:55</div>
+                    <mdui-text-field variant="outlined" id="desc_tears" placeholder="自定义描述（默认自动填入文件名）"></mdui-text-field>
+                </div>
+                <div class="file-input">
+                    <label>lava_chicken.ogg</label>
+                    <div class="image-upload-section">
+                        <div class="image-preview-container">
+                            <div id="imagePreview_lava_chicken" class="image-preview"></div>
+                        </div>
+                        <div class="image-upload-button">
+                            <div class="custom-file-upload">
+                                <input type="file" id="imageFile_lava_chicken" accept="image/*">
+                                <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="imageBtnText_lava_chicken"><span data-i18n="upload.item_image">选择物品展示图（不上传即为保持原版材质）</span></mdui-button>
+                            </div>
+                            <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('imageFile_lava_chicken'), 'image')" style="display: none;">删除</mdui-button>
+                        </div>
+                    </div>
+                    <div class="custom-file-upload audio-file-upload">
+                        <input type="file" id="oggFile_lava_chicken" accept="audio/*">
+                        <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="fileBtnText_lava_chicken"><span data-i18n="upload.select_audio">选择音频（不上传即为保持原版音乐）</span></mdui-button>
+                        <mdui-button variant="outlined" icon="delete" class="delete-btn" onclick="openDeleteModal(document.getElementById('oggFile_lava_chicken'), 'audio')" style="display: none;">删除</mdui-button>
+                    </div>
+                    <div class="audio-preview" id="audioPreview_lava_chicken"></div>
+                    <div class="duration-warning"><span data-i18n="upload.duration_warning">此名字的乐曲对应时长不能超过</span> 2:15</div>
+                    <mdui-text-field variant="outlined" id="desc_lava_chicken" placeholder="自定义描述（默认自动填入文件名）"></mdui-text-field>
+                </div>
             </div>
-                </div>
-        </div>
-        
+                </mdui-collapse-item>
+            </mdui-collapse>
+        </mdui-card>
 
+        <!-- 指令生成区域 -->
+        <mdui-card variant="outlined" class="panel command-section">
+            <h3 data-icon="terminal" data-i18n="command.title">播放指令生成</h3>
+            <mdui-text-field variant="outlined" id="commandOutput" rows="10" placeholder="指令将显示在这里..." readonly></mdui-text-field>
+            <div class="form-actions">
+                <mdui-button variant="tonal" id="generateCommandsBtn" data-i18n="command.generate">生成指令</mdui-button>
+                <mdui-button variant="tonal" id="copyCommandsBtn" data-i18n="command.copy">复制指令</mdui-button>
+            </div>
+        </mdui-card>
 
-        <div style="margin-top: 60px; padding: 20px; border: 1px solid #ddd; border-radius: 5px; background-color: white;">
-            <h2 id="musicPackInfoTitle" style="font-size: 18px; font-weight: bold; margin-bottom: 20px;">音乐包信息</h2>
+            </div>
+
+            <aside class="right">
+        <!-- 音乐包信息 -->
+        <mdui-card variant="outlined" class="panel">
+            <h2 id="musicPackInfoTitle" data-icon="album" data-i18n="upload.music_pack_info">音乐包信息</h2>
             <div class="file-input">
-                <label>音乐包图标</label>
+                <label data-i18n="upload.icon_label">音乐包图标</label>
                 <div class="custom-file-upload">
                     <input type="file" id="iconFile" accept="image/*">
-                    <div class="custom-btn" id="iconBtnText">选择图标</div>
+                    <mdui-button variant="outlined" icon="upload_file" class="custom-btn" id="iconBtnText">选择图标</mdui-button>
                 </div>
                 <div id="iconPreview" class="icon-preview"></div>
                 <div id="conversionProgress" class="conversion-progress" style="display: none;">
-                    <div class="progress-bar"></div>
+                    <mdui-linear-progress class="progress-bar" value="0"></mdui-linear-progress>
                     <div class="progress-text">0%</div>
                 </div>
             </div>
             <div class="audio-processing-option">
-                <span id="useFirstItemImageAsIconText">使用第一个上传的物品展示图作为音乐包图标</span>
-                <div class="toggle-switch">
-                    <input type="checkbox" id="useFirstItemImageAsIconToggle" checked>
-                    <label for="useFirstItemImageAsIconToggle" class="toggle-label"></label>
-                </div>
+                <span id="useFirstItemImageAsIconText" data-i18n="upload.use_first_item_image_as_icon">使用第一个上传的物品展示图作为音乐包图标</span>
+                <mdui-switch id="useFirstItemImageAsIconToggle" checked></mdui-switch>
             </div>
-            
-            <div class="file-input">
-                <label for="zipNameInput">音乐包名称</label>
-                <input type="text" id="zipNameInput" placeholder="未输入则使用第一个上传文件的名字">
+            <div class="file-input" style="margin-top: 4px;">
+                <mdui-text-field variant="outlined" id="zipNameInput" label="音乐包名称" placeholder="未输入则使用第一个上传文件的名字"></mdui-text-field>
             </div>
-            
             <div class="icon-conversion-option">
-                <span id="autoConvertText">启用自动转换图片格式</span>
-                <div class="toggle-switch">
-                    <input type="checkbox" id="autoConvertToggle" checked>
-                    <label for="autoConvertToggle" class="toggle-label"></label>
-                </div>
+                <span id="autoConvertText" data-i18n="upload.auto_convert">启用自动转换图片格式</span>
+                <mdui-switch id="autoConvertToggle" checked></mdui-switch>
             </div>
             <div class="audio-processing-option">
-                <span id="audioConversionText">音频格式转换</span>
-                <div class="toggle-switch">
-                    <input type="checkbox" id="audioProcessingToggle" checked>
-                    <label for="audioProcessingToggle" class="toggle-label"></label>
-                </div>
+                <span id="audioConversionText" data-i18n="upload.audio_conversion">音频格式转换</span>
+                <mdui-switch id="audioProcessingToggle" checked></mdui-switch>
             </div>
             <div class="audio-processing-option">
-                <span id="durationCheckText">启用音频时长检查</span>
-                <div class="toggle-switch">
-                    <input type="checkbox" id="durationCheckToggle" checked>
-                    <label for="durationCheckToggle" class="toggle-label"></label>
-                </div>
+                <span id="durationCheckText" data-i18n="upload.duration_check">启用音频时长检查</span>
+                <mdui-switch id="durationCheckToggle" checked></mdui-switch>
             </div>
             <div class="audio-processing-option">
-                <div>
-                    <span id="imageSizeText">启用物品展示图像素修改</span>
-                </div>
-                <div class="toggle-switch">
-                    <input type="checkbox" id="imageSizeToggle" checked>
-                    <label for="imageSizeToggle" class="toggle-label"></label>
-                </div>
+                <span id="imageSizeText" data-i18n="upload.image_size_modify">启用物品展示图像素修改</span>
+                <mdui-switch id="imageSizeToggle" checked></mdui-switch>
             </div>
-            <div class="audio-processing-option" style="margin-left: 20px;">
-                <input type="number" id="imageSizeInput" value="32" min="1" max="1024" style="width: 100px; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; margin-left: 10px;">
-                <span style="margin-left: 5px;">像素</span>
+            <div class="audio-processing-option inline-option">
+                <mdui-text-field variant="outlined" type="number" id="imageSizeInput" value="32" min="1" max="1024"></mdui-text-field>
+                <span data-i18n="upload.pixels">像素</span>
             </div>
-            
-            <div style="display: flex; justify-content: flex-end; margin-top: 20px;">
-                <button class="btn" id="packBtn">生成mcpack文件</button>
+            <div class="form-actions">
+                <mdui-button variant="filled" id="packBtn" data-i18n="buttons.generate">生成mcpack文件</mdui-button>
             </div>
-        </div>
-        
+        </mdui-card>
+
         <div class="status" id="status"></div>
-        
-        <!-- 指令生成区域 -->
-        <div class="command-section" style="margin-top: 30px; padding: 20px; border: 1px solid #ddd; border-radius: 5px; background-color: #f9f9f9;">
-            <h3>播放指令生成</h3>
-            <div style="margin-bottom: 15px;">
-                <textarea id="commandOutput" rows="10" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; resize: vertical; background-color: #f0f0f0; pointer-events: none;" placeholder="指令将显示在这里..."></textarea>
-            </div>
-            <div style="display: flex; justify-content: flex-end;">
-                <button class="btn" id="generateCommandsBtn">生成指令</button>
-                <button class="btn" id="copyCommandsBtn" style="margin-left: 10px;">复制指令</button>
-            </div>
-        </div>
-        
-        <div class="notice-section">
-            <h3>注意事项</h3>
-            <p>每个乐曲选择按钮下方都标明了限制时长，如果上传的乐曲超过了限制，会直接被游戏强制停止播放</p>
-            <p>部分浏览器会在文件名结尾增加.zip，如果遇到这种情况，需要自行去除</p>
-        </div>
-        
-        <div class="tools-section" id="convert-tools">
-            <h3>转换格式的工具</h3>
-            <p>如果您要上传的是非 .ogg 格式的文件，则推荐使用以下在线转换工具：</p>
+
+            </aside>
+        </section>
+
+        <mdui-card variant="outlined" class="notice-section">
+            <h3 data-icon="info" data-i18n="notices.title">注意事项</h3>
+            <p data-i18n="notices.notice1">每个乐曲选择按钮下方都标明了限制时长，如果上传的乐曲超过了限制，会直接被游戏强制停止播放</p>
+            <p data-i18n="notices.notice2">部分浏览器会在文件名结尾增加.zip，如果遇到这种情况，需要自行去除</p>
+            <p data-i18n="notices.slow_conversion">内置的音频格式转换工具会比较慢</p>
+        </mdui-card>
+
+        <mdui-card variant="outlined" class="tools-section" id="convert-tools">
+            <h3 data-icon="swap_horiz" data-i18n="tools.title">转换格式的工具</h3>
+            <p data-i18n="tools.description">如果您要上传的是非 .ogg 格式的文件，则推荐使用以下在线转换工具：</p>
             <ul class="tool-links">
                 <li><a href="https://www.freeconvert.com/ogg-converter" target="_blank" rel="nofollow">https://www.freeconvert.com/ogg-converter</a></li>
                 <li><a href="https://convertio.co/zh/ogg-converter/" target="_blank" rel="nofollow">https://convertio.co/zh/ogg-converter/</a></li>
@@ -806,349 +730,82 @@
                 <li><a href="https://www.xiaobaitool.net/audios/convert-to-ogg/" target="_blank" rel="nofollow">https://www.xiaobaitool.net/audios/convert-to-ogg/</a></li>
                 <li><a href="https://audio-convert.com/cn/mp3-converter/mp3-to-ogg/" target="_blank" rel="nofollow">https://audio-convert.com/cn/mp3-converter/mp3-to-ogg/</a></li>
             </ul>
-        </div>
-        
-        <!-- 常见问题 -->
-        <div class="faq-section" id="faq">
-            <h3>常见问题</h3>
-            
-            <!-- 中文 FAQ -->
-            <div class="faq-language" id="faq-zh">
-                <h4>中文</h4>
-                <div class="faq-item">
-                    <p><strong>Q1：为什么我在物品栏里查了填入的自定义描述名查不到？</strong></p>
-                    <p>A1：您需要输入的是“音乐唱片”，然后才能查找。</p>
-                    <img src="./static/img/qa/qa2-zh.webp" alt="物品栏查找示例（中文）" style="max-width: 100%; margin-top: 10px;">
-                </div>
-            </div>
-            
-            <!-- 英文 FAQ -->
-            <div class="faq-language" id="faq-en">
-                <h4>English</h4>
-                <div class="faq-item">
-                    <p><strong>Q1: Why can't I find my custom description in the inventory search?</strong></p>
-                    <p>A1: You need to search for "Music Disc" first, then you can find it.</p>
-                    <img src="./static/img/qa/qa2-en.webp" alt="Inventory search example (English)" style="max-width: 100%; margin-top: 10px;">
-                </div>
-            </div>
-            
-            <!-- 日文 FAQ -->
-            <div class="faq-language" id="faq-ja">
-                <h4>日本語</h4>
-                <div class="faq-item">
-                    <p><strong>Q1：なぜインベントリ検索でカスタム説明を見つけることができないのですか？</strong></p>
-                    <p>A1：最初に「レコード」を検索する必要があります。その後、見つけることができます。</p>
-                    <img src="./static/img/qa/qa2-ja.webp" alt="インベントリ検索の例（日本語）" style="max-width: 100%; margin-top: 10px;">
-                </div>
-            </div>
-            
-            <!-- 繁体中文 FAQ -->
-            <div class="faq-language" id="faq-zh-tw">
-                <h4>繁體中文</h4>
-                <div class="faq-item">
-                    <p><strong>Q1：為什麼我在物品欄裡查了填入的自定義描述名查不到？</strong></p>
-                    <p>A1：您需要輸入的是「音樂唱片」，然後才能查找。</p>
-                    <img src="./static/img/qa/qa2-zh.webp" alt="物品欄查找示例（繁體中文）" style="max-width: 100%; margin-top: 10px;">
-                </div>
-            </div>
-            
-            <!-- 韩语 FAQ -->
-            <div class="faq-language" id="faq-ko">
-                <h4>한국어</h4>
-                <div class="faq-item">
-                    <p><strong>Q1：왜 인벤토리에서 입력한 사용자 정의 설명을 찾을 수 없는가？</strong></p>
-                    <p>A1：먼저 "음악 디스크"를 입력해야 찾을 수 있습니다。</p>
-                    <img src="./static/img/qa/qa2-en.webp" alt="인벤토리 검색 예제 (한국어)" style="max-width: 100%; margin-top: 10px;">
-                </div>
-            </div>
-            
-            <!-- 俄语 FAQ -->
-            <div class="faq-language" id="faq-ru">
-                <h4>Русский</h4>
-                <div class="faq-item">
-                    <p><strong>Q1：Почему я не могу найти свое пользовательское описание в поиске инвентаря？</strong></p>
-                    <p>A1：Сначала вам нужно ввести "Пластинка", затем вы сможете найти его。</p>
-                    <img src="./static/img/qa/qa2-en.webp" alt="Пример поиска в инвентаре (Русский)" style="max-width: 100%; margin-top: 10px;">
-                </div>
-            </div>
-            
-            <!-- 印尼语 FAQ -->
-            <div class="faq-language" id="faq-id">
-                <h4>Indonesia</h4>
-                <div class="faq-item">
-                    <p><strong>Q1：Mengapa saya tidak dapat menemukan deskripsi kustom yang saya masukkan di pencarian inventori？</strong></p>
-                    <p>A1：Anda perlu memasukkan "Disk Musik" terlebih dahulu, kemudian Anda dapat menemukannya。</p>
-                    <img src="./static/img/qa/qa2-en.webp" alt="Contoh pencarian inventori (Indonesia)" style="max-width: 100%; margin-top: 10px;">
-                </div>
-            </div>
-        </div>
-        
-        <!-- 背景图来源声明 -->
-        <div class="background-notice">
-            <p>背景图来源互联网，如果侵权请访问我的个人网站获取联系邮箱</p>
-        </div>
-    </div>
-    
-    <!-- 删除确认模态框 -->
-    <div id="deleteModal" class="modal" style="z-index: 1001;">
-        <div class="modal-content">
-            <h3 id="modalTitle">确认删除</h3>
-            <p id="deleteConfirmMessage">确定要删除此文件吗？</p>
-            <p id="deleteNote">此操作不会删除本地任何文件</p>
-            <div class="modal-buttons">
-                <button id="confirmDeleteBtn" class="btn confirm">确认</button>
-                <button id="cancelDeleteBtn" class="btn cancel">取消</button>
-            </div>
-        </div>
-    </div>
-    
-    <!-- 错误提示模态框 -->
-    <div id="errorModal" class="modal">
-        <div class="modal-content">
-            <h3>错误</h3>
-            <p id="errorMessage"></p>
-            <div class="modal-buttons">
-                <button id="closeErrorBtn" class="btn error">确定</button>
-            </div>
-        </div>
-    </div>
-    
-    <!-- 音频转换进度模态框 -->
-    <div id="conversionModal" class="modal">
-        <div class="modal-content">
-            <h3>音频转换</h3>
-            <p id="conversionMessage">正在转换音频文件...</p>
-            <div class="conversion-progress" style="margin: 20px 0;">
-                <div class="progress-bar" style="width: 0%; height: 10px; background-color: #4CAF50; border-radius: 5px; transition: width 0.3s ease;"></div>
-            </div>
+        </mdui-card>
 
-        </div>
-    </div>
-    
-    <!-- 图片裁剪模态框 -->
-    <div id="cropModal" class="crop-modal">
-        <div class="crop-modal-content">
-            <h3 id="cropModalTitle">裁剪图片</h3>
-            <div class="crop-container">
-                <img id="cropImage" class="crop-image" src="" alt="裁剪图片">
-            </div>
-            <div class="crop-actions">
-                <button id="cancelCropBtn" class="btn" style="background-color: #6c757d;">取消</button>
-                <button id="confirmCropBtn" class="btn" style="background-color: #007bff;">确认裁剪</button>
-            </div>
-        </div>
-    </div>
-    
-    <!-- FFmpeg下载弹窗 -->
-    <div id="ffmpegDownloadModal" class="modal">
-        <div class="modal-content">
-            <h3 id="ffmpegDownloadTitle">加载FFmpeg</h3>
-            <p id="ffmpegDownloadMessage">正在下载FFmpeg核心文件，请稍候...</p>
-            <script>
-                // 更新FFmpeg下载窗口文本
-                document.getElementById('ffmpegDownloadTitle').textContent = i18n.t('modal.ffmpeg.load_ffmpeg', '加载FFmpeg');
-                document.getElementById('ffmpegDownloadMessage').textContent = i18n.t('modal.ffmpeg.downloading', '正在下载FFmpeg核心文件，请稍候...');
-            </script>
-            <div class="conversion-progress" style="margin: 20px 0; background-color: #CCCCCC; border: 1px solid #808080; height: 18px; position: relative;">
-                <div id="ffmpegDownloadProgress" class="progress-bar" style="width: 100%; height: 100%; background-color: #00BFFF; position: relative; overflow: hidden;">
-                    <div class="xp-progress-bar" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(90deg, #00BFFF, #0099CC, #00BFFF);"></div>
-                    <div class="xp-progress-animation" style="position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent); animation: xpProgress 1.5s infinite;"></div>
+        <!-- 常见问题 -->
+        <mdui-card variant="outlined" class="faq-section" id="faq">
+            <h3 data-icon="help" data-i18n="faq.title">常见问题</h3>
+            <mdui-card variant="filled" class="faq-language" id="faq-current">
+                <h4 data-i18n-lang-label>中文</h4>
+                <div class="faq-item">
+                    <p><strong data-i18n="faq.question">Q1：为什么我在物品栏里查了填入的自定义描述名查不到？</strong></p>
+                    <p data-i18n="faq.answer">A1：您需要输入的是“音乐唱片”，然后才能查找。</p>
+                    <img src="./static/img/qa/qa2-zh.webp" alt="物品栏查找示例" style="max-width: 100%; margin-top: 10px;">
                 </div>
-            </div>
-            <div id="ffmpegDownloadProgressText" style="text-align: center; font-size: 14px; color: #666;">加载中...</div>
-            <script>
-                // 更新FFmpeg下载进度文本
-                document.getElementById('ffmpegDownloadProgressText').textContent = i18n.t('ffmpeg.loading_text', '加载中...');
-            </script>
-            <button id="changeFfmpegSourceBtnInModal" class="btn" onclick="changeFfmpegSource()" style="margin-top: 15px;">更换下载源</button>
-            <script>
-                // 更新更换下载源按钮文本
-                document.getElementById('changeFfmpegSourceBtnInModal').textContent = i18n.t('ffmpeg.change_source', '更换下载源');
-            </script>
-            <style>
-                @keyframes xpProgress {
-                    0% { left: -100%; }
-                    100% { left: 100%; }
-                }
-            </style>
+            </mdui-card>
+        </mdui-card>
+    </main>
+
+    <footer class="site-footer">
+        <div><span data-i18n="footerFirst">声明：本站与微软公司和 Mojang 无任何从属关系</span></div>
+        <div class="footer-links">
+            <a href="https://qm.qq.com/q/ToZtPXNRGS" target="_blank" rel="noopener noreferrer" data-i18n="qqGroup">QQ群组</a>
+            <span class="footer-sep" aria-hidden="true">|</span>
+            <a href="/tools/" data-i18n="moreTools">更多工具</a>
         </div>
-    </div>
-    
-    <style>
-        /* 模态框样式 */
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 1000;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            overflow: auto;
-            background-color: rgba(0,0,0,0.4);
-        }
-        
-        .modal-content {
-            background-color: #fefefe;
-            margin: 15% auto;
-            padding: 20px;
-            border: 1px solid #888;
-            width: 80%;
-            max-width: 400px;
-            border-radius: 5px;
-            text-align: center;
-        }
-        
-        .modal-buttons {
-            margin-top: 20px;
-        }
-        
-        .modal-buttons .btn {
-            margin: 0 10px;
-            padding: 8px 16px;
-            background-color: #4CAF50;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-        
-        .modal-buttons .btn:hover {
-            background-color: #45a049;
-        }
-        
-        /* 删除按钮样式 */
-        .delete-btn {
-            margin-top: 5px;
-            padding: 5px 10px;
-            background-color: #f44336;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 14px;
-        }
-        
-        .delete-btn:hover {
-            background-color: #d32f2f;
-        }
-        
-        /* 音频处理选项样式 */
-        .audio-processing-option {
-            margin-top: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-        
-        /* FFmpeg状态指示器样式 */
-        .ffmpeg-status {
-            display: flex;
-            align-items: center;
-            margin: 10px 0 20px 0;
-            font-size: 14px;
-            font-weight: 500;
-        }
-        
-        .status-dot {
-            display: inline-block;
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            margin-right: 8px;
-            transition: background-color 0.3s ease;
-        }
-        
-        .status-dot.ready {
-            background-color: #4CAF50;
-            box-shadow: 0 0 5px #4CAF50;
-        }
-        
-        .status-dot.error {
-            background-color: #f44336;
-            box-shadow: 0 0 5px #f44336;
-        }
-        
-        .status-dot.checking {
-            background-color: #ff9800;
-            box-shadow: 0 0 5px #ff9800;
-            animation: pulse 1.5s infinite;
-        }
-        
-        @keyframes pulse {
-            0% {
-                transform: scale(1);
-                opacity: 1;
-            }
-            50% {
-                transform: scale(1.2);
-                opacity: 0.7;
-            }
-            100% {
-                transform: scale(1);
-                opacity: 1;
-            }
-        }
-        
-        .status-text {
-            color: #333;
-            transition: color 0.3s ease;
-        }
-        
-        /* 弹窗按钮样式 */
-        .modal-buttons .btn.confirm {
-            background-color: #4CAF50;
-        }
-        
-        .modal-buttons .btn.confirm:hover {
-            background-color: #45a049;
-        }
-        
-        .modal-buttons .btn.cancel {
-            background-color: #f44336;
-        }
-        
-        .modal-buttons .btn.cancel:hover {
-            background-color: #d32f2f;
-        }
-        
-        .modal-buttons .btn.error {
-            background-color: #ff9800;
-        }
-        
-        .modal-buttons .btn.error:hover {
-            background-color: #f57c00;
-        }
-    </style>
-    
-    <script src="./static/js/main.js"></script>
-    
-    <!-- 返回顶部按钮 -->
-    <button id="backToTop" style="display: none; position: fixed; bottom: 20px; right: 20px; width: 50px; height: 50px; border-radius: 50%; background-color: #4CAF50; color: white; border: none; cursor: pointer; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); z-index: 999; font-size: 20px; transition: all 0.3s ease;">
-      ↑
-    </button>
-    
-    <script>
-      // 返回顶部按钮功能
-      const backToTopBtn = document.getElementById('backToTop');
-      
-      // 监听滚动事件
-      window.addEventListener('scroll', function() {
-        if (window.pageYOffset > 300) {
-          backToTopBtn.style.display = 'block';
-        } else {
-          backToTopBtn.style.display = 'none';
-        }
-      });
-      
-      // 点击返回顶部
-      backToTopBtn.addEventListener('click', function() {
-        // 平滑滚动到顶部
-        window.scrollTo({
-          top: 0,
-          behavior: 'smooth'
-        });
-      });
-    </script>
-  </body>
+        <div class="footer-operated" data-i18n-html="footerOperated">由 <a href="https://meowco.cn" target="_blank" rel="nofollow noopener">MeowcoQAQ</a> 运营</div>
+    </footer>
+
+    <!-- 删除确认对话框 -->
+    <mdui-dialog id="deleteModal">
+        <h3 slot="headline" id="modalTitle" data-i18n="modal.confirm_delete">确认删除</h3>
+        <p slot="description" id="deleteConfirmMessage" data-i18n="modal.delete.confirm_message">确定要删除此文件吗？</p>
+        <p id="deleteNote" data-i18n="modal.delete.note">此操作不会删除本地任何文件</p>
+        <mdui-button slot="action" variant="text" id="cancelDeleteBtn" data-i18n="modal.cancel">取消</mdui-button>
+        <mdui-button slot="action" variant="filled" id="confirmDeleteBtn" data-i18n="modal.confirm">确认</mdui-button>
+    </mdui-dialog>
+
+    <!-- 错误提示对话框 -->
+    <mdui-dialog id="errorModal" close-on-overlay-click>
+        <h3 slot="headline" id="errorModalTitle" data-i18n="errors.error">错误</h3>
+        <p slot="description" id="errorMessage"></p>
+        <mdui-button slot="action" variant="filled" id="closeErrorBtn" data-i18n="modal.confirm">确定</mdui-button>
+    </mdui-dialog>
+
+    <!-- 音频转换进度对话框 -->
+    <mdui-dialog id="conversionModal">
+        <h3 slot="headline" data-i18n="modal.conversion.title">音频转换</h3>
+        <p id="conversionMessage">正在转换音频文件...</p>
+        <div class="conversion-progress">
+            <mdui-linear-progress class="progress-bar" value="0"></mdui-linear-progress>
+        </div>
+    </mdui-dialog>
+
+    <!-- 图片裁剪对话框 -->
+    <mdui-dialog id="cropModal" class="crop-dialog">
+        <h3 slot="headline" id="cropModalTitle" data-i18n="modal.crop.title">裁剪图片</h3>
+        <div class="crop-container">
+            <img id="cropImage" class="crop-image" src="" alt="裁剪图片">
+        </div>
+        <mdui-button slot="action" variant="text" id="cancelCropBtn" data-i18n="modal.cancel">取消</mdui-button>
+        <mdui-button slot="action" variant="filled" id="confirmCropBtn" data-i18n="modal.crop.confirm">确认裁剪</mdui-button>
+    </mdui-dialog>
+
+    <!-- FFmpeg下载对话框 -->
+    <mdui-dialog id="ffmpegDownloadModal">
+        <h3 slot="headline" id="ffmpegDownloadTitle" data-i18n="modal.ffmpeg.load_ffmpeg">加载FFmpeg</h3>
+        <p slot="description" id="ffmpegDownloadMessage" data-i18n="modal.ffmpeg.downloading">正在下载FFmpeg核心文件，请稍候...</p>
+        <div class="conversion-progress ffmpeg-progress" style="margin: 20px 0;">
+            <mdui-linear-progress id="ffmpegDownloadProgress" value="0"></mdui-linear-progress>
+        </div>
+        <div id="ffmpegDownloadProgressText" data-i18n="ffmpeg.loading_text">加载中...</div>
+        <mdui-button slot="action" variant="tonal" id="changeFfmpegSourceBtnInModal" onclick="changeFfmpegSource()" data-i18n="ffmpeg.change_source">更换下载源</mdui-button>
+    </mdui-dialog>
+
+    <mdui-fab id="backToTop" class="back-to-top" icon="arrow_upward" aria-label="返回顶部"></mdui-fab>
+
+    <script type="module" src="./static/js/app.js"></script>
+
+    <script src="./static/js/back-to-top.js"></script>
+</body>
 </html>

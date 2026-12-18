@@ -1,0 +1,272 @@
+{
+  "footerFirst": "Hinweis: Diese Website steht in keiner Verbindung zu Microsoft oder Mojang.",
+  "footerOperated": "Betrieben von <a href=\"https://meowco.cn\" target=\"_blank\" rel=\"nofollow noopener\">MeowcoQAQ</a>",
+  "qqGroup": "QQ-Gruppe",
+  "moreTools": "Weitere Werkzeuge",
+  "title": "Minecraft-Schallplatten-Ersetzungswerkzeug (Bedrock Edition)",
+  "meta": {
+    "description": "Minecraft Bedrock Edition Schallplatten-Ersetzungswerkzeug. Lade OGG-Audio und PNG-Bilder hoch, um online ein mcpack-Ressourcenpaket zu erstellen.",
+    "keywords": "Minecraft,Bedrock,Schallplatte,ersetzen,mcpack,Ressourcenpaket,OGG,PNG"
+  },
+  "header": {
+    "title": "Minecraft-Schallplatten-Ersetzungswerkzeug (Bedrock Edition)"
+  },
+  "info": {
+    "toggle": "Informationen",
+    "info": "Informationen",
+    "developer": "Entwickler:",
+    "community": "Community:",
+    "source_code": "Quellcode:",
+    "what_is_this": "Was ist der Zweck dieser Website?",
+    "what_is_this_desc": "Diese Website bietet eine Funktion zum Erstellen von Schallplatten-Ersetzungen für Minecraft Bedrock Edition",
+    "how_to_use": "Wie benutze ich dieses Werkzeug?",
+    "how_to_use_desc": "Lade einfach Audio im ogg-Format hoch; beachte unten die maximal unterstützte Dauer",
+    "why_cant_upload": "Warum kann ich nicht hoch- oder herunterladen?",
+    "why_cant_upload_desc1": "Bitte verwende einen Chromium-basierten Browser, z. B. Google Chrome oder Microsoft Edge",
+    "why_cant_upload_desc2": "Bitte stelle sicher, dass du das richtige Format hochlädst",
+    "not_ogg_format": "Mein Audioformat ist kein ogg – gibt es ein Werkzeug zur Formatumwandlung?",
+    "not_ogg_format_desc": "Ja, klicke hier, um es anzusehen",
+    "thanks": "Dank",
+    "thanks_desc": "Dank an dieses Video für die Inspiration und die bereitgestellten Dateien",
+    "faq": "Häufig gestellte Fragen",
+    "faq_desc": "Klicke hier, um sie anzusehen",
+    "video": "dieses Video"
+  },
+  "faq": {
+    "title": "Häufig gestellte Fragen",
+    "question": "F1: Warum finde ich meine eigene Beschreibung nicht in der Inventarsuche?",
+    "answer": "A1: Du musst zuerst nach „Schallplatte“ suchen, dann kannst du sie finden.",
+    "image_alt": "Beispiel der Inventarsuche"
+  },
+  "upload": {
+    "title": "Musikdateien hochladen",
+    "single_upload": "Einzelne Musik hochladen",
+    "disc_upload": "Schallplatten hochladen",
+    "music_pack_info": "Musikpaket-Informationen",
+    "select_audio": "Audio auswählen (ohne Upload bleibt die Originalmusik erhalten)",
+    "duration_warning": "Die maximale Dauer dieser Musik beträgt",
+    "custom_desc": "Eigene Beschreibung (standardmäßig automatisch mit dem Dateinamen gefüllt)",
+    "icon_label": "Musikpaket-Symbol",
+    "select_icon": "Symbol auswählen",
+    "auto_convert": "Automatische Bildformat-Umwandlung aktivieren",
+    "audio_conversion": "Audioformat-Umwandlung aktivieren",
+    "pack_success": "Paketerstellung erfolgreich!",
+    "duration_check": "Prüfung der Audiodauer aktivieren",
+    "image_size_modify": "Änderung der Anzeigegröße des Gegenstandsbilds aktivieren",
+    "pixels": "Pixel",
+    "pack_name": "Musikpaket-Name",
+    "pack_name_placeholder": "Ohne Eingabe wird der Name der ersten hochgeladenen Datei verwendet",
+    "item_image": "Gegenstandsanzeigebild auswählen (ohne Upload bleibt die Originaltextur erhalten)",
+    "selected_image": "Ausgewähltes Bild:",
+    "selected_image_converted": "Ausgewähltes Bild: {{filename}} (umgewandelt)",
+    "selected_icon": "Ausgewähltes Symbol:",
+    "selected_icon_converted": "Ausgewähltes Symbol: {{filename}} (umgewandelt)",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "selected_audio": "Ausgewähltes Audio:",
+    "converted": "(umgewandelt)",
+    "resized": "(größe geändert)",
+    "audio_conversion_not_available": "Diese Funktion ist derzeit nicht verfügbar",
+    "use_first_item_image_as_icon": "Das erste hochgeladene Gegenstandsanzeigebild als Musikpaket-Symbol verwenden",
+    "processing": "Wird verarbeitet",
+    "detecting_duration": "Audiodauer wird ermittelt …",
+    "duration_detection_failed": "Ermittlung der Audiodauer fehlgeschlagen; bitte stelle sicher, dass du eine gültige Audiodatei hochgeladen hast",
+    "resource_pack_title": "Ressourcenpaket hochladen",
+    "select_resource_pack": "Ressourcenpaket auswählen",
+    "resource_pack_note": "Nur für zuvor mit diesem Werkzeug erstellte Ressourcenpakete anwendbar",
+    "confirm_upload": "Upload bestätigen",
+    "confirm_upload_message": "Nach dem Upload des Ressourcenpakets werden die aktuell ausgewählte Musik und Gegenstandsanzeigebilder abgewählt. Möchtest du das Ressourcenpaket wirklich hochladen?",
+    "select_mcpack_zip_format": "Bitte wähle eine Datei im Format .mcpack oder .zip"
+  },
+  "batch_upload": {
+    "title": "Stapel-Upload",
+    "image_title": "Gegenstandsanzeigebilder im Stapel hochladen",
+    "audio_title": "Audiodateien im Stapel hochladen",
+    "select_images": "Mehrere Bilder auswählen",
+    "select_audios": "Mehrere Audios auswählen",
+    "select_all_images": "Alle Bilder mit einem Klick den Zielorten zuordnen",
+    "select_all_audios": "Alle Musik mit einem Klick den Zielorten zuordnen",
+    "select_all": "Alle auswählen",
+    "select_target": "Zieldateinamen auswählen",
+    "no_selection": "Keine Auswahl",
+    "no_selection_error": "Du hast keine Zielmusik oder Gegenstandsanzeigebilder ausgewählt",
+    "no_files_uploaded": "Du musst zuerst Musik oder Bilder hochladen",
+    "confirm": "Bestätigen",
+    "processed": "Verarbeitet",
+    "confirm_replace_audio": "An diesem Ort gibt es bereits Musik. Möchtest du sie auswählen?",
+    "confirm_replace_image": "An diesem Ort gibt es bereits ein Gegenstandsanzeigebild. Möchtest du es auswählen?",
+    "detecting_duration": "Dauer wird ermittelt …",
+    "max_duration": "Max.",
+    "item_image": "Gegenstandsanzeigebild",
+    "selected": "[Ausgewählt]",
+    "select_all_success": "Auswahl abgeschlossen",
+    "duration_exceeded_confirm": "Einige Musikstücke überschreiten das Dauerlimit. Möchtest du fortfahren?",
+    "select_normal": "Nur die innerhalb der Dauer auswählen",
+    "no_normal_files": "Keine Dateien innerhalb des Dauerlimits",
+    "confirm_replace_audio_plural": "Es gibt {{count}} Musikdateien mit bestehender Auswahl. Möchtest du sie überschreiben?",
+    "confirm_replace_image_plural": "Es gibt {{count}} Bilder mit bestehender Auswahl. Möchtest du sie überschreiben?",
+    "duration_exceeded_confirm_plural": "Es gibt {{count}} Musikdateien, die das Zeitlimit überschreiten. Möchtest du sie auswählen?",
+    "process_normal_duration": "Nur Dateien mit angemessener Dauer verarbeiten",
+    "success": "Erfolg",
+    "music": "Musikdateien",
+    "image": "Bilder",
+    "music_exceeded_duration": "Musikdateien überschreiten das Zeitlimit. Möchtest du sie auswählen?",
+    "only_valid_duration": "Nur angemessene Dauer verarbeiten",
+    "no_valid_files": "Keine Musikdateien erfüllen die Anforderung an die Dauer",
+    "processing_files": "Dateien werden verarbeitet …",
+    "current_file": "Aktuelle Datei: "
+  },
+  "buttons": {
+    "generate": "mcpack-Musikpaket erstellen"
+  },
+  "notices": {
+    "title": "Hinweise",
+    "notice1": "Unter jeder Musikauswahlschaltfläche wird das Dauerlimit angezeigt. Überschreitet die hochgeladene Musik dieses Limit, wird sie vom Spiel zwangsweise gestoppt",
+    "notice2": "Manche Browser hängen .zip an das Ende des Dateinamens an. In diesem Fall musst du es manuell entfernen",
+    "slow_conversion": "Das integrierte Audioformat-Umwandlungswerkzeug ist relativ langsam"
+  },
+  "tools": {
+    "title": "Formatumwandlungswerkzeuge",
+    "description": "Wenn du eine Datei hochladen möchtest, die nicht im .ogg-Format ist, werden folgende Online-Umwandlungswerkzeuge empfohlen:"
+  },
+  "background": {
+    "notice": "Quelle des Hintergrundbilds: Internet. Bei Urheberrechtsproblemen besuche meine persönliche Website, um die Kontakt-E-Mail zu erhalten"
+  },
+  "errors": {
+    "ogg_format": "Fehler: Das Format muss .ogg sein",
+    "ogg_format_disabled": "Fehler: Kein ogg-Format",
+    "png_format": "Fehler: Das Format muss .png sein",
+    "duration_exceeded": "Fehler: Die Audiodauer darf nicht überschreiten",
+    "duration_exceeded_label": "(Dauer überschritten)",
+    "no_files": "Bitte lade zuerst Audio hoch",
+    "error": "Fehler",
+    "must_be_image": "Die ausgewählte Datei muss ein Bild sein",
+    "must_be_png": "Das Format muss png sein",
+    "browser_not_support_conversion": "Der Browser unterstützt keine Audio-Umwandlung; die Originaldatei wird direkt verwendet",
+    "audio_conversion_failed": "Audio-Umwandlung fehlgeschlagen; bitte stelle sicher, dass du eine gültige Audiodatei hochgeladen hast",
+    "file_processing_failed": "Dateiverarbeitung fehlgeschlagen; bitte versuche es erneut",
+    "image_loading_failed": "Bild konnte nicht geladen werden",
+    "image_processing_failed": "Bildverarbeitung fehlgeschlagen; bitte versuche es erneut",
+    "image_format_not_supported": "Bildformat wird nicht unterstützt",
+    "please_upload_image": "Bitte lade eine Bilddatei hoch",
+    "audio_conversion_cannot_disable": "Die Audioformat-Umwandlung kann nicht deaktiviert werden",
+    "browser_not_support_media_recorder": "Der Browser unterstützt keine Audio-Umwandlung"
+  },
+  "modal": {
+    "confirm_delete": "Löschen bestätigen",
+    "confirm_delete_icon": "Löschen des Symbols bestätigen?",
+    "confirm_delete_message": "Möchtest du diese Datei wirklich löschen?",
+    "delete_confirm": "Möchtest du diese Datei wirklich löschen?",
+    "delete": {
+      "confirm_message": "Möchtest du diese Datei wirklich löschen?",
+      "note": "Durch diese Operation werden keine lokalen Dateien gelöscht"
+    },
+    "confirm_cancel": "Abbruch bestätigen",
+    "confirm_cancel_message": "Möchtest du die aktuelle Audio-Umwandlung wirklich abbrechen?",
+    "confirm": "Bestätigen",
+    "cancel": "Abbrechen",
+    "duration_check": {
+      "warning_title": "Warnung",
+      "warning_message1": "Längere Musik als das Zeitlimit wird beim direkten Abspielen mit einem Plattenspieler zwangsweise gestoppt",
+      "warning_message2": "Längere Dauer kannst du nur mit Befehlen abspielen",
+      "warning_message3": "Längere Dauer kannst du nur mit Befehlen abspielen. Möchtest du sie trotzdem hinzufügen?",
+      "still_disable": "Trotzdem deaktivieren",
+      "still_select": "Trotzdem auswählen"
+    },
+    "conversion": {
+      "title": "Audio-Umwandlung",
+      "cancel": "Umwandlung abbrechen",
+      "processing": "Wird umgewandelt",
+      "to": "in",
+      "converting": "Wird umgewandelt …"
+    },
+    "resource_pack": {
+      "importing": "Wird importiert …",
+      "import_success": "Ressourcenpaket erfolgreich importiert!"
+    },
+    "crop": {
+      "title": "Bild zuschneiden",
+      "confirm": "Zuschnitt bestätigen"
+    },
+    "ffmpeg": {
+      "select_source": "FFmpeg-Downloadquelle auswählen",
+      "detecting_latency": "Latenz jeder Downloadquelle wird ermittelt; bitte warten …",
+      "select_fastest": "Schnellste Quelle auswählen",
+      "load_ffmpeg": "FFmpeg laden",
+      "downloading": "FFmpeg-Kerndateien werden heruntergeladen; bitte warten …"
+    },
+    "success": "Erfolg",
+    "processing": "Wird verarbeitet"
+  },
+  "ffmpeg": {
+    "ready": "FFmpeg bereit",
+    "not_loaded": "FFmpeg nicht geladen",
+    "loading": "FFmpeg wird geladen …",
+    "checking_status": "FFmpeg-Status wird geprüft …",
+    "loading_text": "Wird geladen …",
+    "loading_library": "FFmpeg-Bibliothek wird geladen …",
+    "required_note": "Für die Audioformat-Umwandlung erforderlich. Ohne Download ist keine Audio-Umwandlung möglich.",
+    "first_load_note": "Das erste Laden ist langsam; bitte habe etwas Geduld",
+    "auto_select_countdown": "Nach {seconds} Sekunden wird automatisch die schnellste Quelle ausgewählt",
+    "cdn": {
+      "available": "Verfügbar",
+      "unavailable": "Nicht verfügbar",
+      "select": "Auswählen",
+      "selected": "Ausgewählt",
+      "download_source": "Downloadquelle",
+      "latency": "Latenz",
+      "status": "Status",
+      "action": "Aktion",
+      "all_unavailable": "Alle Downloadquellen sind nicht verfügbar; bitte prüfe deine Netzwerkverbindung",
+      "all_unavailable_no_conversion": "Diese Funktion kann nicht aktiviert werden, da derzeit alle FFmpeg-Downloadquellen nicht verfügbar sind",
+      "cannot_auto_select": "Automatische Auswahl nicht möglich; bitte wähle manuell eine Downloadquelle",
+      "test_not_ready": "Testergebnisse sind noch nicht bereit; bitte versuche es später erneut",
+      "reload_note": "Die Downloadquelle wird erst nach dem Aktualisieren der Seite wirklich geändert"
+    },
+    "error": {
+      "title": "FFmpeg konnte nicht geladen werden",
+      "message": "Alle FFmpeg-Downloadquellen sind derzeit nicht verfügbar; nur .ogg-Audioformat ist erlaubt",
+      "refresh": "Seite aktualisieren",
+      "cancel": "Abbrechen"
+    },
+    "fallback_to_browser": "Bitte versuche, zu einer anderen FFmpeg-Downloadquelle zu wechseln",
+    "non_ogg_format": "Fehler: Kein .ogg-Format (Audio-Umwandlung ist deaktiviert)",
+    "unsaved_changes": "Deine Änderungen werden möglicherweise nicht gespeichert",
+    "change_source": "Downloadquelle wechseln",
+    "select_source": "FFmpeg-Downloadquelle auswählen",
+    "detecting_latency": "Latenz jeder Downloadquelle wird ermittelt; bitte warten …",
+    "select_fastest": "Schnellste Quelle auswählen"
+  },
+  "language": {
+    "label": "Sprache",
+    "zh_hans": "简体中文",
+    "zh_meme": "梗体中文",
+    "zh_hant": "繁體中文",
+    "yue": "粵語",
+    "lzh": "文言",
+    "lzh_hans": "简体文言",
+    "ja": "日本語",
+    "ko": "한국어",
+    "en_us": "English (US)",
+    "ru": "Русский",
+    "id": "Bahasa Indonesia",
+    "de": "Deutsch"
+  },
+  "command": {
+    "title": "Abspielbefehl-Generator",
+    "play": "Abspielbefehl",
+    "stop": "Befehl stoppen",
+    "placeholder": "Befehle werden hier angezeigt …",
+    "generate": "Befehle generieren",
+    "copy": "Befehle kopieren",
+    "error": {
+      "no_audio": "Bitte lade zuerst Audiodateien hoch"
+    },
+    "copied": "Befehle in die Zwischenablage kopiert!"
+  },
+  "reset": {
+    "button": "Alle Uploads zurücksetzen",
+    "confirm_message": "Möchtest du alle hochgeladenen Dateien und Einstellungen wirklich zurücksetzen? Diese Aktion kann nicht rückgängig gemacht werden.",
+    "success": "Zurücksetzung erfolgreich! Alle hochgeladenen Dateien und Einstellungen wurden auf den Standardzustand zurückgesetzt."
+  }
+}

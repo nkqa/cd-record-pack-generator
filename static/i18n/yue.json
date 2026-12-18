@@ -1,0 +1,272 @@
+{
+  "footerFirst": "聲明：本站同微軟公司及 Mojang 冇任何從屬關係",
+  "footerOperated": "由 <a href=\"https://meowco.cn\" target=\"_blank\" rel=\"nofollow noopener\">MeowcoQAQ</a> 營運",
+  "qqGroup": "QQ群組",
+  "moreTools": "更多工具",
+  "title": "Minecraft音樂唱片替換工具（基岩版）",
+  "meta": {
+    "description": "Minecraft基岩版音樂唱片替換工具，支援上載 ogg 格式音訊同 PNG 格式圖片，生成 mcpack 資源包",
+    "keywords": "Minecraft,Minecraft,基岩版,Bedrock,音樂,唱片,替換,工具,mcpack,資源包,音樂包"
+  },
+  "header": {
+    "title": "Minecraft音樂唱片替換工具（基岩版）"
+  },
+  "info": {
+    "toggle": "介紹資料",
+    "info": "資料",
+    "developer": "開發者：",
+    "community": "社群：",
+    "source_code": "原始碼：",
+    "what_is_this": "呢個網站有咩用？",
+    "what_is_this_desc": "呢個網站提供生成Minecraft基岩版唱片替換功能",
+    "how_to_use": "點樣用呢個工具？",
+    "how_to_use_desc": "只需要上載 ogg 格式嘅音訊就得，要留意下面嘅最高支援時間",
+    "why_cant_upload": "點解我上載唔到或者下載唔到？",
+    "why_cant_upload_desc1": "請用 Chromium 內核嘅瀏覽器操作，例如 Google Chrome、Microsoft Edge",
+    "why_cant_upload_desc2": "請確認你上載咗正確嘅格式",
+    "not_ogg_format": "我上載嘅音訊格式唔係 ogg，有轉格式嘅工具嗎？",
+    "not_ogg_format_desc": "有嘅，撳呢度睇下",
+    "thanks": "多謝",
+    "thanks_desc": "多謝呢條片啟發我，仲提供埋檔案",
+    "faq": "常見問題",
+    "faq_desc": "撳呢度睇下",
+    "video": "呢條片"
+  },
+  "faq": {
+    "title": "常見問題",
+    "question": "Q1：點解我喺物品欄入面搵唔到填咗嘅自訂描述名？",
+    "answer": "A1：你要先輸入「音樂唱片」，之後先搵得到。",
+    "image_alt": "物品欄搵嘢示例"
+  },
+  "upload": {
+    "title": "上載音樂檔案",
+    "single_upload": "單個音樂上載",
+    "disc_upload": "上載唱片音樂",
+    "music_pack_info": "音樂包資料",
+    "select_audio": "揀音訊（唔上載就保留原版音樂）",
+    "duration_warning": "呢個名嘅樂曲對應時長唔可以超過",
+    "custom_desc": "自訂描述（預設自動填入檔案名）",
+    "icon_label": "音樂包圖示",
+    "select_icon": "揀圖示",
+    "auto_convert": "啟用自動轉換圖片格式",
+    "audio_conversion": "啟用音訊格式轉換",
+    "pack_success": "打包成功！",
+    "duration_check": "啟用音訊時長檢查",
+    "image_size_modify": "啟用物品展示圖像素修改",
+    "pixels": "像素",
+    "pack_name": "音樂包名稱",
+    "pack_name_placeholder": "唔輸入就用第一個上載檔案嘅名",
+    "item_image": "揀物品展示圖（唔上載就保留原版材質）",
+    "selected_image": "已揀圖片：",
+    "selected_image_converted": "已揀圖片：{{filename}}（已轉換）",
+    "selected_icon": "已揀圖示：",
+    "selected_icon_converted": "已揀圖示：{{filename}}（已轉換）",
+    "delete": "刪除",
+    "edit": "編輯",
+    "selected_audio": "已揀音訊：",
+    "converted": "（已轉換）",
+    "resized": "（已調整大小）",
+    "audio_conversion_not_available": "呢個功能而家有問題，暫時用唔到",
+    "use_first_item_image_as_icon": "用第一個上載嘅物品展示圖做音樂包圖示",
+    "processing": "處理緊",
+    "detecting_duration": "正在識別音訊時間...",
+    "duration_detection_failed": "音訊時長檢測失敗，請確認上載嘅係有效嘅音訊檔案",
+    "resource_pack_title": "上載資源包",
+    "select_resource_pack": "揀資源包",
+    "resource_pack_note": "只適用於之前喺呢個工具生成嘅資源包",
+    "confirm_upload": "確認上載",
+    "confirm_upload_message": "上載資源包之後會取消而家揀咗嘅音樂同物品展示圖，確定要上載資源包嗎？",
+    "select_mcpack_zip_format": "請揀 .mcpack 或者 .zip 格式嘅檔案"
+  },
+  "batch_upload": {
+    "title": "批量上載",
+    "image_title": "批量上載物品展示圖",
+    "audio_title": "批量上載音訊",
+    "select_images": "揀多張圖片",
+    "select_audios": "揀多個音訊",
+    "select_all_images": "一鍵將所有圖片揀去目標位置",
+    "select_all_audios": "一鍵將所有音樂揀去目標位置",
+    "select_all": "揀晒所有",
+    "select_target": "揀目標檔案名",
+    "no_selection": "暫時唔揀",
+    "no_selection_error": "你仲未揀目標音樂或者物品展示圖",
+    "no_files_uploaded": "你要先上載音樂或者圖片",
+    "confirm": "確定",
+    "processed": "已處理",
+    "confirm_replace_audio": "呢個位置而家已經有音樂，確定要揀嗎？",
+    "confirm_replace_image": "呢個位置而家已經有物品展示圖，確定要揀嗎？",
+    "detecting_duration": "檢測時長中...",
+    "max_duration": "最多",
+    "item_image": "物品展示圖",
+    "selected": "[已揀]",
+    "select_all_success": "揀選操作已完成",
+    "duration_exceeded_confirm": "有音樂超過咗限制時長，確定要繼續嗎？",
+    "select_normal": "只揀唔超過時長嘅",
+    "no_normal_files": "冇唔超過時長嘅檔案",
+    "confirm_replace_audio_plural": "有 {{count}} 個音樂目標已經有揀選，確定覆蓋嗎？",
+    "confirm_replace_image_plural": "有 {{count}} 個圖片目標已經有揀選，確定覆蓋嗎？",
+    "duration_exceeded_confirm_plural": "有 {{count}} 首音樂超過咗時間限制，確定要揀嗎？",
+    "process_normal_duration": "只處理合理時長",
+    "success": "成功",
+    "music": "個音樂",
+    "image": "個圖片",
+    "music_exceeded_duration": "首音樂超過咗時間限制，確定要揀嗎？",
+    "only_valid_duration": "只處理合理時長",
+    "no_valid_files": "冇符合時長要求嘅音樂檔案",
+    "processing_files": "正在處理檔案...",
+    "current_file": "而家嘅檔案："
+  },
+  "buttons": {
+    "generate": "生成 mcpack 音樂包"
+  },
+  "notices": {
+    "title": "注意事項",
+    "notice1": "每個樂曲揀選按鈕下面都標明咗限制時長，如果上載嘅樂曲超過限制，會俾遊戲強制停止播放",
+    "notice2": "部分瀏覽器會喺檔案名結尾加 .zip，如果遇到呢種情況，要自己刪走",
+    "slow_conversion": "內置嘅音訊格式轉換工具會比較慢"
+  },
+  "tools": {
+    "title": "轉換格式嘅工具",
+    "description": "如果你要上載嘅係非 .ogg 格式嘅檔案，就建議用以下網上轉換工具："
+  },
+  "background": {
+    "notice": "背景圖嚟自互聯網，如果侵權請去我個人網站搵聯絡電郵"
+  },
+  "errors": {
+    "ogg_format": "錯誤：格式必須為 .ogg",
+    "ogg_format_disabled": "錯誤：非 ogg 格式",
+    "png_format": "錯誤：格式必須為 .png",
+    "duration_exceeded": "錯誤：音訊時長唔可以超過",
+    "duration_exceeded_label": "（超過限制時長）",
+    "no_files": "請先上載音訊",
+    "error": "錯誤",
+    "must_be_image": "揀嘅必須係圖片",
+    "must_be_png": "格式必須係 png",
+    "browser_not_support_conversion": "瀏覽器唔支援音訊轉換，會直接用原始檔案",
+    "audio_conversion_failed": "音訊轉換失敗，請確認上載嘅係有效嘅音訊檔案",
+    "file_processing_failed": "檔案處理失敗，請再試",
+    "image_loading_failed": "圖片載入失敗",
+    "image_processing_failed": "圖片處理失敗，請再試",
+    "image_format_not_supported": "唔支援呢個圖片格式",
+    "please_upload_image": "請上載圖片檔案",
+    "audio_conversion_cannot_disable": "音訊格式轉換功能唔可以關閉",
+    "browser_not_support_media_recorder": "瀏覽器唔支援音訊轉換"
+  },
+  "modal": {
+    "confirm_delete": "確認刪除",
+    "confirm_delete_icon": "確認刪除圖示嗎？",
+    "confirm_delete_message": "確定要刪除呢個檔案嗎？",
+    "delete_confirm": "確定要刪除呢個檔案嗎？",
+    "delete": {
+      "confirm_message": "確定要刪除呢個檔案嗎？",
+      "note": "呢個操作唔會刪除本機任何檔案"
+    },
+    "confirm_cancel": "確認取消",
+    "confirm_cancel_message": "確定要取消而家嘅音訊轉換嗎？",
+    "confirm": "確認",
+    "cancel": "取消",
+    "duration_check": {
+      "warning_title": "警告",
+      "warning_message1": "直接用唱片機播放超過時間嘅音樂會俾強制停止播放",
+      "warning_message2": "只有用指令播放先可以播更長嘅時長",
+      "warning_message3": "只有用指令播放先可以播更長嘅時長，確定要加入嗎？",
+      "still_disable": "照樣關閉",
+      "still_select": "照樣揀"
+    },
+    "conversion": {
+      "title": "音訊轉換",
+      "cancel": "取消轉換",
+      "processing": "正在將",
+      "to": "轉換成",
+      "converting": "轉換中..."
+    },
+    "resource_pack": {
+      "importing": "正在匯入中...",
+      "import_success": "資源包匯入成功！"
+    },
+    "crop": {
+      "title": "裁剪圖片",
+      "confirm": "確認裁剪"
+    },
+    "ffmpeg": {
+      "select_source": "揀 FFmpeg 下載源",
+      "detecting_latency": "正在檢測各個下載源嘅延遲，請稍等...",
+      "select_fastest": "揀最快嘅源",
+      "load_ffmpeg": "載入 FFmpeg",
+      "downloading": "正在下載 FFmpeg 核心檔案，請稍等..."
+    },
+    "success": "成功",
+    "processing": "處理緊"
+  },
+  "ffmpeg": {
+    "ready": "FFmpeg 已就緒",
+    "not_loaded": "FFmpeg 未載入",
+    "loading": "FFmpeg 載入中...",
+    "checking_status": "FFmpeg 狀態檢查中...",
+    "loading_text": "載入中...",
+    "loading_library": "正在載入 FFmpeg 庫...",
+    "required_note": "轉換音訊格式必須嘅嘢，如果唔下載就轉換唔到音訊格式",
+    "first_load_note": "首次載入比較慢，要耐心等",
+    "auto_select_countdown": "{seconds} 秒後，會自動揀最快嘅源",
+    "cdn": {
+      "available": "可用",
+      "unavailable": "不可用",
+      "select": "揀",
+      "selected": "已揀",
+      "download_source": "下載源",
+      "latency": "延遲",
+      "status": "狀態",
+      "action": "操作",
+      "all_unavailable": "所有下載源都唔可用，請檢查網絡連接",
+      "all_unavailable_no_conversion": "因為 FFmpeg 所有下載源都唔可用，無法啟用呢個功能",
+      "cannot_auto_select": "無法自動揀，請手動揀一個下載源",
+      "test_not_ready": "測試結果仲未就緒，請遲啲再試",
+      "reload_note": "要刷新頁面之後先會真正更換下載源"
+    },
+    "error": {
+      "title": "FFmpeg 載入失敗",
+      "message": "而家所有 FFmpeg 下載源都唔可用，只會允許揀 .ogg 音訊格式",
+      "refresh": "刷新頁面",
+      "cancel": "取消"
+    },
+    "fallback_to_browser": "請試下更換其他 FFmpeg 下載源",
+    "non_ogg_format": "錯誤：非 .ogg 格式（未啟用音訊轉換開關）",
+    "unsaved_changes": "你做嘅更改可能未儲存",
+    "change_source": "更換下載源",
+    "select_source": "揀 FFmpeg 下載源",
+    "detecting_latency": "正在檢測各個下載源嘅延遲，請稍等...",
+    "select_fastest": "揀最快嘅源"
+  },
+  "language": {
+    "label": "語言",
+    "zh_hans": "简体中文",
+    "zh_meme": "梗体中文",
+    "zh_hant": "繁體中文",
+    "yue": "粵語",
+    "lzh": "文言",
+    "lzh_hans": "简体文言",
+    "ja": "日本語",
+    "ko": "한국어",
+    "en_us": "English (US)",
+    "ru": "Русский",
+    "id": "Bahasa Indonesia",
+    "de": "Deutsch"
+  },
+  "command": {
+    "title": "播放指令生成",
+    "play": "播放指令",
+    "stop": "停止播放指令",
+    "placeholder": "指令會顯示喺呢度...",
+    "generate": "生成指令",
+    "copy": "複製指令",
+    "error": {
+      "no_audio": "請先上載音訊檔案"
+    },
+    "copied": "指令已複製到剪貼板！"
+  },
+  "reset": {
+    "button": "重設所有上載",
+    "confirm_message": "確定要重設所有上載嘅檔案同設定嗎？呢個操作無法撤銷。",
+    "success": "重設成功！所有上載嘅檔案同設定已還原預設狀態。"
+  }
+}
