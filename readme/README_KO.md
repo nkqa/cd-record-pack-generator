@@ -2,6 +2,8 @@
 
 [English](../README.md) | [简体中文](README_ZH_HANS.md) | [梗体中文](README_ZH_MEME.md) | [繁體中文](README_ZH_HANT.md) | [粵語](README_YUE.md) | [日本語](README_JA.md) | **한국어** | [Русский](README_RU.md) | [Bahasa Indonesia](README_ID.md) | [Deutsch](README_DE.md)
 
+**온라인 데모**: <https://www.mcneko.com/tools/cdpack/>
+
 _원본 CD를 자신의 음악으로 쉽게 교체하세요_
 _파일 관리자로 지루하고 반복적인 이름 변경과 교체 작업을 할 필요가 없습니다_
 _다운로드한 리소스 팩은 다양한 포럼과 Minecraft 웹사이트, 소프트웨어에 업로드할 수 있습니다_
@@ -18,7 +20,5 @@ _다운로드한 리소스 팩은 다양한 포럼과 Minecraft 웹사이트, �
 - 재생 시간 제한 없이 음악을 재생하는 명령어 자동 생성
 
 ## 링크
-
-- [나만의 CD 팩 만들기! > w <](https://www.mcneko.com/tools/cdpack/)
 
 ![image](https://static.mcneko.com/otheruploadfiles/cd-pack.webp)

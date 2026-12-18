@@ -2,6 +2,8 @@
 
 [English](../README.md) | [简体中文](README_ZH_HANS.md) | [梗体中文](README_ZH_MEME.md) | [繁體中文](README_ZH_HANT.md) | [粵語](README_YUE.md) | [日本語](README_JA.md) | [한국어](README_KO.md) | [Русский](README_RU.md) | **Bahasa Indonesia** | [Deutsch](README_DE.md)
 
+**Demo online**: <https://www.mcneko.com/tools/cdpack/>
+
 _Ganti CD asli dengan musik Anda sendiri dengan mudah_
 _Tidak perlu lagi mengganti dan mengganti nama secara berulang dan membosankan lewat pengelola berkas_
 _Resource pack yang diunduh dapat diunggah ke berbagai forum, situs web, dan perangkat lunak Minecraft_
@@ -18,7 +20,5 @@ _Resource pack yang diunduh dapat diunggah ke berbagai forum, situs web, dan per
 - Otomatis menghasilkan perintah untuk memutar musik tanpa batasan durasi
 
 ## Tautan
-
-- [Buat paket CD Anda sendiri! > w <](https://www.mcneko.com/tools/cdpack/)
 
 ![image](https://static.mcneko.com/otheruploadfiles/cd-pack.webp)

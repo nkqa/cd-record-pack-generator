@@ -2,6 +2,8 @@
 
 [English](../README.md) | [简体中文](README_ZH_HANS.md) | [梗体中文](README_ZH_MEME.md) | [繁體中文](README_ZH_HANT.md) | **粵語** | [日本語](README_JA.md) | [한국어](README_KO.md) | [Русский](README_RU.md) | [Bahasa Indonesia](README_ID.md) | [Deutsch](README_DE.md)
 
+**線上使用**：<https://www.mcneko.com/tools/cdpack/>
+
 _用簡單嘅方式將原版唱片換成你嘅音樂_
 _唔使喺檔案管理器入面做繁瑣又重複嘅改名同替換操作_
 _下載嘅資源包可以上傳去各個論壇同 Minecraft 網站、軟件_
@@ -18,7 +20,5 @@ _下載嘅資源包可以上傳去各個論壇同 Minecraft 網站、軟件_
 - 自動生成指令，可以透過指令播放樂曲，唔受時長限制
 
 ## 相關連結
-
-- [整一個你自己嘅唱片包！> w <](https://www.mcneko.com/tools/cdpack/)
 
 ![image](https://static.mcneko.com/otheruploadfiles/cd-pack.webp)

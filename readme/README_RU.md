@@ -2,6 +2,8 @@
 
 [English](../README.md) | [简体中文](README_ZH_HANS.md) | [梗体中文](README_ZH_MEME.md) | [繁體中文](README_ZH_HANT.md) | [粵語](README_YUE.md) | [日本語](README_JA.md) | [한국어](README_KO.md) | **Русский** | [Bahasa Indonesia](README_ID.md) | [Deutsch](README_DE.md)
 
+**Онлайн-демо**: <https://www.mcneko.com/tools/cdpack/>
+
 _Легко заменяйте оригинальные CD-диски своей музыкой_
 _Больше никаких утомительных и повторяющихся переименований и замен через файловый менеджер_
 _Скачанный ресурс-пак можно загрузить на различные форумы, сайты и программы для Minecraft_
@@ -18,7 +20,5 @@ _Скачанный ресурс-пак можно загрузить на ра�
 - Автоматическая генерация команд для воспроизведения музыки без ограничений по длительности
 
 ## Ссылки
-
-- [Создайте свой CD-пак! > w <](https://www.mcneko.com/tools/cdpack/)
 
 ![image](https://static.mcneko.com/otheruploadfiles/cd-pack.webp)
